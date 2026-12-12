@@ -15,6 +15,12 @@
     } catch (e) {}
   }
 
+  function formatMeasurement(item) {
+    var packVal = item.packSize ? item.packSize : 1;
+    var unitVal = item.unit ? item.unit : "pcs";
+    return packVal + " " + unitVal;
+  }
+
   function updateCounter() {
     var counter = document.getElementById("itemCounter");
     if (counter) {
@@ -34,17 +40,22 @@
 
     var html = "";
     for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var measureText = formatMeasurement(it);
+      var qtyNum = Number(it.qty || 0);
+      var unitSuffix = it.unit === "crate" ? " crates" : it.unit === "pack" ? " packs" : " units";
+
       html +=
         '<div class="border rounded-xl p-3 flex items-center justify-between gap-2">' +
-          '<div>' +
-            '<p class="font-bold text-xs">' + items[i].name + '</p>' +
-            '<p class="text-[11px] text-gray-600">Stock: <b>' + items[i].qty + '</b></p>' +
-          '</div>' +
+          "<div>" +
+            '<p class="font-bold text-xs">' + it.name + ' <span class="text-amber-700">(' + measureText + ")</span></p>" +
+            '<p class="text-[11px] text-gray-600">Pack: <b>' + measureText + "</b> • Stock: <b>" + qtyNum + unitSuffix + "</b></p>" +
+          "</div>" +
           '<div class="flex items-center gap-1.5">' +
             '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn w-7 h-7 border rounded-lg font-bold">-</button>' +
             '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn w-7 h-7 border rounded-lg font-bold">+</button>' +
-          '</div>' +
-        '</div>';
+          "</div>" +
+        "</div>";
     }
     listEl.innerHTML = html;
 
@@ -91,18 +102,30 @@
 
   function addItem() {
     var nameEl = document.getElementById("itemNameInput");
+    var packEl = document.getElementById("packSizeInput");
+    var unitEl = document.getElementById("unitSelect");
     var qtyEl = document.getElementById("itemQtyInput");
+
     var name = nameEl.value.trim();
+    var packSize = Number(packEl.value) || 1;
+    var unit = unitEl.value || "kg";
     var qty = Number(qtyEl.value);
 
     if (!name || isNaN(qty) || qty < 0) {
-      alert("Item ka naam aur sahi quantity daalein.");
+      alert("Item ka naam aur sahi Stock Qty daalein.");
       return;
     }
 
-    items.unshift({ name: name, qty: qty });
+    items.unshift({
+      name: name,
+      packSize: packSize,
+      unit: unit,
+      qty: qty
+    });
     saveItems();
+
     nameEl.value = "";
+    packEl.value = "";
     qtyEl.value = "";
     renderStock();
   }
