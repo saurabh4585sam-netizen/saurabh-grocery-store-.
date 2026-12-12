@@ -18,7 +18,6 @@
       </div>
       <button
         type="button"
-        onclick="toggleOwnerMode()"
         id="ownerModeBtn"
         class="bg-amber-400 hover:bg-amber-500 text-gray-950 font-semibold text-xs px-3 py-2 rounded-xl shrink-0"
       >
@@ -28,12 +27,10 @@
 
     <!-- BUYER / CUSTOMER & WHOLESALE VIEW -->
     <div id="shopView" class="space-y-4">
-      <!-- Buyer Mode Switch: Retail Order/Pickup vs Wholesale -->
       <div class="bg-white rounded-2xl p-2 shadow grid grid-cols-2 gap-2">
         <button
           type="button"
           id="tabRetail"
-          onclick="setBuyerType('Retail')"
           class="py-2.5 px-3 rounded-xl text-xs font-bold bg-gray-900 text-white transition"
         >
           Customer Order / Pickup
@@ -41,26 +38,22 @@
         <button
           type="button"
           id="tabWholesale"
-          onclick="setBuyerType('Wholesale')"
           class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition"
         >
           Wholesale (Bulk)
         </button>
       </div>
 
-      <!-- Search & Category Filter -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-3">
         <div class="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             id="searchInput"
-            oninput="renderCatalog()"
             placeholder="Search grocery items (atta, rice, oil, cold drink...)"
             class="flex-1 border rounded-xl p-2.5 text-sm bg-slate-50"
           />
           <select
             id="categoryFilter"
-            onchange="renderCatalog()"
             class="border rounded-xl p-2.5 text-sm bg-slate-50"
           >
             <option value="ALL">All Categories</option>
@@ -75,7 +68,6 @@
         </p>
       </div>
 
-      <!-- Product Catalog -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-base">Available Items</h2>
@@ -84,13 +76,12 @@
         <div id="catalogList" class="space-y-2.5"></div>
       </div>
 
-      <!-- Cart & Order Form -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-4 border-2 border-gray-900/10">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-base">Your Cart & Order Details</h2>
           <button
             type="button"
-            onclick="clearCart()"
+            id="clearCartBtn"
             class="text-xs text-red-600 font-semibold"
           >
             Clear Cart
@@ -157,7 +148,7 @@
 
         <button
           type="button"
-          onclick="placeOrder()"
+          id="placeOrderBtn"
           class="w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 rounded-xl text-sm transition"
         >
           Place Order Now
@@ -183,14 +174,14 @@
       <div class="flex gap-2">
         <button
           type="button"
-          onclick="loginOwner()"
+          id="ownerLoginSubmitBtn"
           class="flex-1 bg-gray-900 text-white font-semibold py-2.5 rounded-xl text-sm"
         >
           Login
         </button>
         <button
           type="button"
-          onclick="showShopView()"
+          id="backToStoreBtn"
           class="px-4 py-2.5 border rounded-xl text-sm font-medium"
         >
           Back to Store
@@ -200,13 +191,12 @@
 
     <!-- OWNER STOCK & ORDERS DASHBOARD -->
     <div id="ownerDashboard" class="hidden space-y-4">
-      <!-- Low Stock Alerts -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-2 border-l-4 border-amber-500">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-base">Low Stock Alerts</h2>
           <button
             type="button"
-            onclick="logoutOwner()"
+            id="ownerLogoutBtn"
             class="text-xs text-red-600 font-bold"
           >
             Logout
@@ -215,7 +205,6 @@
         <div id="lowStockList" class="text-xs space-y-1"></div>
       </div>
 
-      <!-- Add / Restock Product -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-3">
         <h3 class="font-bold text-base">Add New Grocery Item</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -260,24 +249,22 @@
         </div>
         <button
           type="button"
-          onclick="addNewProduct()"
+          id="addProductBtn"
           class="w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-gray-950 font-semibold px-4 py-2.5 rounded-xl text-sm"
         >
           Add Item to Stock
         </button>
       </div>
 
-      <!-- Live Stock Manager -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-3">
         <h3 class="font-bold text-base">Store Stock Inventory</h3>
         <div id="ownerStockList" class="space-y-2"></div>
       </div>
 
-      <!-- Orders Management -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="font-bold text-base">Customer & Wholesale Orders</h3>
-          <select id="orderFilter" onchange="renderOwnerOrders()" class="border rounded-xl px-3 py-1.5 text-sm">
+          <select id="orderFilter" class="border rounded-xl px-3 py-1.5 text-sm">
             <option value="ALL">All Orders</option>
             <option value="Retail">Retail Orders</option>
             <option value="Wholesale">Wholesale Orders</option>
@@ -286,20 +273,19 @@
         <div id="ownerOrdersList" class="space-y-2"></div>
       </div>
 
-      <!-- Backup & Restore -->
       <div class="bg-white rounded-2xl p-4 shadow space-y-2">
         <h3 class="font-bold text-sm">Data Backup & Restore (JSON)</h3>
         <div class="flex flex-wrap gap-2">
           <button
             type="button"
-            onclick="exportBackup()"
+            id="exportBackupBtn"
             class="bg-gray-900 text-white text-xs font-semibold px-3 py-2 rounded-xl"
           >
             Download Backup JSON
           </button>
           <label class="bg-slate-100 border text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
             Restore Backup JSON
-            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+            <input type="file" id="importBackupInput" accept=".json" class="hidden" />
           </label>
         </div>
       </div>
@@ -307,197 +293,207 @@
   </div>
 
   <script>
-    const OWNER_PIN = "1234";
-    const LOW_STOCK_LIMIT = 5;
+    (function () {
+      const OWNER_PIN = "1234";
+      const LOW_STOCK_LIMIT = 5;
 
-    const DEFAULT_PRODUCTS = [
-      { id: 101, name: "Aashirvaad Atta (5 kg)", category: "Staples & Grains", retailPrice: 235, wholesalePrice: 215, minBulkQty: 5, stock: 18 },
-      { id: 102, name: "Sona Masoori Rice (10 kg)", category: "Staples & Grains", retailPrice: 540, wholesalePrice: 495, minBulkQty: 3, stock: 12 },
-      { id: 103, name: "Mustard Oil / Sarso Tel (1 L)", category: "Staples & Grains", retailPrice: 155, wholesalePrice: 142, minBulkQty: 10, stock: 24 },
-      { id: 104, name: "Cold Drink Crate / Pack (6x750ml)", category: "Beverages & Dairy", retailPrice: 240, wholesalePrice: 210, minBulkQty: 4, stock: 8 },
-      { id: 105, name: "UHT Toned Milk (1 L)", category: "Beverages & Dairy", retailPrice: 66, wholesalePrice: 60, minBulkQty: 12, stock: 20 },
-      { id: 106, name: "Biscuit Family Pack", category: "Snacks & Packaged", retailPrice: 35, wholesalePrice: 29, minBulkQty: 20, stock: 30 },
-      { id: 107, name: "Detergent Powder (1 kg)", category: "Household & Personal", retailPrice: 95, wholesalePrice: 82, minBulkQty: 10, stock: 4 }
-    ];
+      const DEFAULT_PRODUCTS = [
+        { id: 101, name: "Aashirvaad Atta (5 kg)", category: "Staples & Grains", retailPrice: 235, wholesalePrice: 215, minBulkQty: 5, stock: 18 },
+        { id: 102, name: "Sona Masoori Rice (10 kg)", category: "Staples & Grains", retailPrice: 540, wholesalePrice: 495, minBulkQty: 3, stock: 12 },
+        { id: 103, name: "Mustard Oil / Sarso Tel (1 L)", category: "Staples & Grains", retailPrice: 155, wholesalePrice: 142, minBulkQty: 10, stock: 24 },
+        { id: 104, name: "Cold Drink Crate / Pack (6x750ml)", category: "Beverages & Dairy", retailPrice: 240, wholesalePrice: 210, minBulkQty: 4, stock: 8 },
+        { id: 105, name: "UHT Toned Milk (1 L)", category: "Beverages & Dairy", retailPrice: 66, wholesalePrice: 60, minBulkQty: 12, stock: 20 },
+        { id: 106, name: "Biscuit Family Pack", category: "Snacks & Packaged", retailPrice: 35, wholesalePrice: 29, minBulkQty: 20, stock: 30 },
+        { id: 107, name: "Detergent Powder (1 kg)", category: "Household & Personal", retailPrice: 95, wholesalePrice: 82, minBulkQty: 10, stock: 4 }
+      ];
 
-    let buyerType = "Retail";
-    let cart = [];
-    let isOwnerLoggedIn = false;
+      let buyerType = "Retail";
+      let cart = [];
+      let isOwnerLoggedIn = false;
 
-    function getProducts() {
-      const saved = localStorage.getItem("sgs_products");
-      if (saved) return JSON.parse(saved);
-      localStorage.setItem("sgs_products", JSON.stringify(DEFAULT_PRODUCTS));
-      return DEFAULT_PRODUCTS;
-    }
-
-    function saveProducts(list) {
-      localStorage.setItem("sgs_products", JSON.stringify(list));
-    }
-
-    function getOrders() {
-      return JSON.parse(localStorage.getItem("sgs_orders") || "[]");
-    }
-
-    function saveOrders(list) {
-      localStorage.setItem("sgs_orders", JSON.stringify(list));
-    }
-
-    function setBuyerType(type) {
-      buyerType = type;
-      cart = [];
-      const retailBtn = document.getElementById("tabRetail");
-      const wholesaleBtn = document.getElementById("tabWholesale");
-      const banner = document.getElementById("modeBanner");
-
-      if (type === "Retail") {
-        retailBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-gray-900 text-white transition";
-        wholesaleBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition";
-        banner.textContent = "Retail Mode: Ghar baithe order karein ya store se fast pickup chunein.";
-      } else {
-        wholesaleBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-400 text-gray-950 transition";
-        retailBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition";
-        banner.textContent = "Wholesale Mode: Bulk quantity mein order karne par wholesale rate apply hota hai.";
+      function getProducts() {
+        try {
+          const saved = localStorage.getItem("sgs_products");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        localStorage.setItem("sgs_products", JSON.stringify(DEFAULT_PRODUCTS));
+        return DEFAULT_PRODUCTS.slice();
       }
 
-      renderCatalog();
-      renderCart();
-    }
-
-    function getUnitPrice(product, qty) {
-      if (buyerType === "Wholesale" && qty >= (product.minBulkQty || 1)) {
-        return product.wholesalePrice;
-      }
-      return product.retailPrice;
-    }
-
-    function renderCatalog() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
-      const products = getProducts().filter((p) => {
-        const matchesCat = cat === "ALL" || p.category === cat;
-        const matchesQuery = !query || p.name.toLowerCase().includes(query);
-        return matchesCat && matchesQuery;
-      });
-
-      document.getElementById("itemCountBadge").textContent = `${products.length} items`;
-      const container = document.getElementById("catalogList");
-
-      if (!products.length) {
-        container.innerHTML = `<p class="text-xs text-gray-500">No matching grocery items found.</p>`;
-        return;
+      function saveProducts(list) {
+        localStorage.setItem("sgs_products", JSON.stringify(list));
       }
 
-      container.innerHTML = products.map((p) => {
-        const outOfStock = p.stock <= 0;
-        const displayPrice = buyerType === "Wholesale" ? p.wholesalePrice : p.retailPrice;
-        const defaultAddQty = buyerType === "Wholesale" ? Math.min(p.minBulkQty || 1, p.stock) : 1;
+      function getOrders() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem("sgs_orders") || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
 
-        return `
-          <div class="border rounded-xl p-3 flex items-center justify-between gap-3 bg-slate-50/50">
-            <div>
-              <p class="font-bold text-sm text-gray-900">${p.name}</p>
-              <p class="text-xs text-gray-500">${p.category} • Stock: <b>${p.stock}</b></p>
-              <p class="text-xs font-semibold text-emerald-700 mt-0.5">
-                ${buyerType === "Wholesale" ? `Wholesale: ₹${p.wholesalePrice} (Min ${p.minBulkQty || 1})` : `Price: ₹${p.retailPrice}`}
-              </p>
+      function saveOrders(list) {
+        localStorage.setItem("sgs_orders", JSON.stringify(list));
+      }
+
+      function setBuyerType(type) {
+        buyerType = type;
+        cart = [];
+        const retailBtn = document.getElementById("tabRetail");
+        const wholesaleBtn = document.getElementById("tabWholesale");
+        const banner = document.getElementById("modeBanner");
+
+        if (type === "Retail") {
+          retailBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-gray-900 text-white transition";
+          wholesaleBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition";
+          banner.textContent = "Retail Mode: Ghar baithe order karein ya store se fast pickup chunein.";
+        } else {
+          wholesaleBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-400 text-gray-950 transition";
+          retailBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition";
+          banner.textContent = "Wholesale Mode: Bulk quantity mein order karne par wholesale rate apply hota hai.";
+        }
+
+        renderCatalog();
+        renderCart();
+      }
+
+      function getUnitPrice(product, qty) {
+        if (buyerType === "Wholesale" && qty >= (product.minBulkQty || 1)) {
+          return product.wholesalePrice;
+        }
+        return product.retailPrice;
+      }
+
+      function renderCatalog() {
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+        const cat = document.getElementById("categoryFilter").value;
+        const products = getProducts().filter((p) => {
+          const matchesCat = cat === "ALL" || p.category === cat;
+          const matchesQuery = !query || p.name.toLowerCase().includes(query);
+          return matchesCat && matchesQuery;
+        });
+
+        document.getElementById("itemCountBadge").textContent = `${products.length} items`;
+        const container = document.getElementById("catalogList");
+
+        if (!products.length) {
+          container.innerHTML = `<p class="text-xs text-gray-500">No matching grocery items found.</p>`;
+          return;
+        }
+
+        container.innerHTML = products.map((p) => {
+          const outOfStock = p.stock <= 0;
+          const displayPrice = buyerType === "Wholesale" ? p.wholesalePrice : p.retailPrice;
+          const defaultAddQty = buyerType === "Wholesale" ? Math.max(1, Math.min(p.minBulkQty || 1, p.stock)) : 1;
+
+          return `
+            <div class="border rounded-xl p-3 flex items-center justify-between gap-3 bg-slate-50/50">
+              <div>
+                <p class="font-bold text-sm text-gray-900">${p.name}</p>
+                <p class="text-xs text-gray-500">${p.category} • Stock: <b>${p.stock}</b></p>
+                <p class="text-xs font-semibold text-emerald-700 mt-0.5">
+                  ${buyerType === "Wholesale" ? `Wholesale: ₹${p.wholesalePrice} (Min ${p.minBulkQty || 1})` : `Price: ₹${p.retailPrice}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-add-id="${p.id}"
+                data-add-qty="${defaultAddQty}"
+                ${outOfStock ? "disabled" : ""}
+                class="add-cart-btn px-3 py-2 rounded-xl text-xs font-bold shrink-0 ${
+                  outOfStock
+                    ? "bg-red-100 text-red-500 cursor-not-allowed"
+                    : "bg-gray-900 hover:bg-gray-800 text-white"
+                }"
+              >
+                ${outOfStock ? "Out of Stock" : `Add (${displayPrice})`}
+              </button>
             </div>
-            <button
-              type="button"
-              ${outOfStock ? "disabled" : `onclick="addToCart(${p.id}, ${Math.max(1, defaultAddQty)})"`}
-              class="px-3 py-2 rounded-xl text-xs font-bold shrink-0 ${
-                outOfStock
-                  ? "bg-red-100 text-red-500 cursor-not-allowed"
-                  : "bg-gray-900 hover:bg-gray-800 text-white"
-              }"
-            >
-              ${outOfStock ? "Out of Stock" : `Add (${displayPrice})`}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
+          `;
+        }).join("");
 
-    function addToCart(productId, addQty) {
-      const products = getProducts();
-      const prod = products.find((p) => p.id === productId);
-      if (!prod || prod.stock <= 0) return;
-
-      const existing = cart.find((c) => c.id === productId);
-      const nextQty = (existing ? existing.qty : 0) + addQty;
-
-      if (nextQty > prod.stock) {
-        alert(`Only ${prod.stock} units available in stock for ${prod.name}.`);
-        return;
+        document.querySelectorAll(".add-cart-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = Number(btn.getAttribute("data-add-id"));
+            const qty = Number(btn.getAttribute("data-add-qty")) || 1;
+            addToCart(pid, qty);
+          });
+        });
       }
 
-      if (existing) {
-        existing.qty = nextQty;
-      } else {
-        cart.push({ id: prod.id, name: prod.name, qty: addQty });
-      }
-      renderCart();
-    }
+      function addToCart(productId, addQty) {
+        const products = getProducts();
+        const prod = products.find((p) => p.id === productId);
+        if (!prod || prod.stock <= 0) return;
 
-    function changeCartQty(productId, delta) {
-      const products = getProducts();
-      const prod = products.find((p) => p.id === productId);
-      const item = cart.find((c) => c.id === productId);
-      if (!item || !prod) return;
+        const existing = cart.find((c) => c.id === productId);
+        const nextQty = (existing ? existing.qty : 0) + addQty;
 
-      const updatedQty = item.qty + delta;
-      if (updatedQty <= 0) {
-        cart = cart.filter((c) => c.id !== productId);
-      } else if (updatedQty > prod.stock) {
-        alert(`Max available stock is ${prod.stock}.`);
-        return;
-      } else {
-        item.qty = updatedQty;
-      }
-      renderCart();
-    }
+        if (nextQty > prod.stock) {
+          alert(`Only ${prod.stock} units available in stock for ${prod.name}.`);
+          return;
+        }
 
-    function clearCart() {
-      cart = [];
-      renderCart();
-    }
-
-    function renderCart() {
-      const products = getProducts();
-      const container = document.getElementById("cartList");
-      let total = 0;
-
-      if (!cart.length) {
-        container.innerHTML = `<p class="text-gray-500 text-xs">Cart is empty. Add items from above.</p>`;
-        document.getElementById("cartTotal").textContent = "₹0";
-        return;
+        if (existing) {
+          existing.qty = nextQty;
+        } else {
+          cart.push({ id: prod.id, name: prod.name, qty: addQty });
+        }
+        renderCart();
       }
 
-      container.innerHTML = cart.map((item) => {
-        const prod = products.find((p) => p.id === item.id);
-        if (!prod) return "";
-        const unitPrice = getUnitPrice(prod, item.qty);
-        const lineTotal = unitPrice * item.qty;
-        total += lineTotal;
+      function changeCartQty(productId, delta) {
+        const products = getProducts();
+        const prod = products.find((p) => p.id === productId);
+        const item = cart.find((c) => c.id === productId);
+        if (!item || !prod) return;
 
-        return `
-          <div class="flex items-center justify-between gap-2 border rounded-xl p-2.5 bg-slate-50">
-            <div>
-              <p class="font-semibold text-xs text-gray-900">${prod.name}</p>
-              <p class="text-[11px] text-gray-600">₹${unitPrice} × ${item.qty} = <b>₹${lineTotal}</b></p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="changeCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
-              <span class="text-xs font-bold px-1">${item.qty}</span>
-              <button type="button" onclick="changeCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border font-bold">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+        const updatedQty = item.qty + delta;
+        if (updatedQty <= 0) {
+          cart = cart.filter((c) => c.id !== productId);
+        } else if (updatedQty > prod.stock) {
+          alert(`Max available stock is ${prod.stock}.`);
+          return;
+        } else {
+          item.qty = updatedQty;
+        }
+        renderCart();
+      }
 
-      document.getElementById("cartTotal").textContent = `₹${total}`;
-    }
+      function clearCart() {
+        cart = [];
+        renderCart();
+      }
 
-    function placeOrder() {
-      const name = document.getElementById("buyerName").value.trim();
-      const phone = docum
+      function renderCart() {
+        const products = getProducts();
+        const container = document.getElementById("cartList");
+        let total = 0;
+
+        if (!cart.length) {
+          container.innerHTML = `<p class="text-gray-500 text-xs">Cart is empty. Add items from above.</p>`;
+          document.getElementById("cartTotal").textContent = "₹0";
+          return;
+        }
+
+        container.innerHTML = cart.map((item) => {
+          const prod = products.find((p) => p.id === item.id);
+          if (!prod) return "";
+          const unitPrice = getUnitPrice(prod, item.qty);
+          const lineTotal = unitPrice * item.qty;
+          total += lineTotal;
+
+          return `
+            <div class="flex items-center justify-between gap-2 border rounded-xl p-2.5 bg-slate-50">
+              <div>
+                <p class="font-semibold text-xs text-gray-900">${prod.name}</p>
+                <p class="text-[11px] text-gray-600">₹${unitPrice} × ${item.qty} = <b>₹${lineTotal}</b></p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-qty-id="${item.id}" data-delta="-1" class="qty-step-btn w-7 h-7 rounded-lg bg-white border font-bold">-</button>
+                <span class="text-xs font-bold px-1">${item.qty}</span>
+                <button type="bu
