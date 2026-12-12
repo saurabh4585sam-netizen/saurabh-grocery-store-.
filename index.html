@@ -4,291 +4,91 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAURABH GROCERY STORE</title>
-  <meta name="theme-color" content="#111827" />
-  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
-  <div class="max-w-2xl mx-auto p-4 pb-20">
-    <!-- Top Header -->
-    <div class="bg-gray-900 text-white rounded-2xl p-4 shadow flex items-center justify-between gap-2 mb-4">
+<body class="bg-slate-100 text-slate-900 min-h-screen p-4">
+  <div class="max-w-xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-xl font-bold tracking-wide">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">Order & Pickup • Wholesale • Store Stock</p>
+        <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
+        <p class="text-xs text-gray-300">Step 1: Store Stock Setup</p>
       </div>
       <button
         type="button"
-        id="ownerModeBtn"
-        class="bg-amber-400 hover:bg-amber-500 text-gray-950 font-semibold text-xs px-3 py-2 rounded-xl shrink-0"
+        id="loginToggleBtn"
+        class="bg-amber-400 text-gray-950 font-semibold text-xs px-3 py-2 rounded-xl"
       >
         Store Stock Login
       </button>
     </div>
 
-    <!-- BUYER / CUSTOMER & WHOLESALE VIEW -->
-    <div id="shopView" class="space-y-4">
-      <div class="bg-white rounded-2xl p-2 shadow grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          id="tabRetail"
-          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-gray-900 text-white transition"
-        >
-          Customer Order / Pickup
-        </button>
-        <button
-          type="button"
-          id="tabWholesale"
-          class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800 hover:bg-amber-100 transition"
-        >
-          Wholesale (Bulk)
-        </button>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Search grocery items (atta, rice, oil, cold drink...)"
-            class="flex-1 border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-          <select
-            id="categoryFilter"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="Staples & Grains">Staples & Grains</option>
-            <option value="Beverages & Dairy">Beverages & Dairy</option>
-            <option value="Snacks & Packaged">Snacks & Packaged</option>
-            <option value="Household & Personal">Household & Personal</option>
-          </select>
-        </div>
-        <p id="modeBanner" class="text-xs text-emerald-700 font-medium">
-          Retail Mode: Ghar baithe order karein ya store se fast pickup chunein.
-        </p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-base">Available Items</h2>
-          <span id="itemCountBadge" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-semibold"></span>
-        </div>
-        <div id="catalogList" class="space-y-2.5"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow space-y-4 border-2 border-gray-900/10">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-base">Your Cart & Order Details</h2>
-          <button
-            type="button"
-            id="clearCartBtn"
-            class="text-xs text-red-600 font-semibold"
-          >
-            Clear Cart
-          </button>
-        </div>
-
-        <div id="cartList" class="space-y-2 text-sm">
-          <p class="text-gray-500 text-xs">Cart is empty. Add items from above.</p>
-        </div>
-
-        <div class="bg-slate-50 border rounded-xl p-3 flex items-center justify-between">
-          <span class="text-sm font-semibold text-gray-700">Total Amount</span>
-          <span id="cartTotal" class="text-lg font-extrabold text-gray-900">₹0</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Order Type</label>
-            <select id="orderFulfillment" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50">
-              <option value="Store Pickup">Store Pickup (Counter)</option>
-              <option value="Home Delivery">Home Delivery</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Payment Mode</label>
-            <select id="paymentMode" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50">
-              <option value="Cash / UPI at Counter or Delivery">Cash / UPI at Counter or Delivery</option>
-              <option value="UPI Paid (UTR Note)">UPI Paid (UTR Note)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Name / Shop Name</label>
-            <input
-              type="text"
-              id="buyerName"
-              placeholder="Enter name or shop name"
-              class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
-            />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Phone Number (10 digits)</label>
-            <input
-              type="tel"
-              id="buyerPhone"
-              maxlength="10"
-              placeholder="98XXXXXXXX"
-              class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1">Address / Landmark / UTR Note</label>
-          <input
-            type="text"
-            id="buyerNote"
-            placeholder="Delivery address (if delivery) or pickup/UTR note"
-            class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-        </div>
-
-        <button
-          type="button"
-          id="placeOrderBtn"
-          class="w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 rounded-xl text-sm transition"
-        >
-          Place Order Now
-        </button>
-
-        <div id="orderSuccessBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
-          <p class="font-bold text-emerald-800 text-sm">Order Placed & Stock Updated!</p>
-          <p id="orderSuccessText"></p>
-        </div>
-      </div>
+    <!-- Home Status Box -->
+    <div id="homeBox" class="bg-white rounded-2xl p-4 shadow space-y-2">
+      <p class="font-bold text-sm">Store Ready for Step-by-Step Build</p>
+      <p class="text-xs text-gray-600">
+        Upar <b>Store Stock Login</b> dabakar PIN <b>1234</b> se stock add aur check karein.
+      </p>
+      <p id="itemCounter" class="text-xs font-semibold text-emerald-700"></p>
     </div>
 
-    <!-- OWNER PIN LOGIN -->
-    <div id="ownerLoginBox" class="hidden bg-white rounded-2xl p-5 shadow space-y-4">
-      <h2 class="text-lg font-bold">SAURABH GROCERY STORE — Stock & Orders Login</h2>
-      <p class="text-xs text-gray-500">Default PIN: 1234</p>
+    <!-- Owner PIN Box (Hidden until button click) -->
+    <div id="pinBox" class="hidden bg-white rounded-2xl p-4 shadow space-y-3">
+      <h2 class="font-bold text-base">Owner PIN Login</h2>
       <input
         type="password"
-        id="ownerPinInput"
-        placeholder="Enter Owner PIN"
-        class="w-full border rounded-xl p-3 bg-slate-50"
+        id="pinInput"
+        placeholder="Enter PIN (1234)"
+        class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
       />
       <div class="flex gap-2">
         <button
           type="button"
-          id="ownerLoginSubmitBtn"
+          id="pinSubmitBtn"
           class="flex-1 bg-gray-900 text-white font-semibold py-2.5 rounded-xl text-sm"
         >
-          Login
+          Unlock Stock
         </button>
         <button
           type="button"
-          id="backToStoreBtn"
-          class="px-4 py-2.5 border rounded-xl text-sm font-medium"
+          id="pinCancelBtn"
+          class="px-4 py-2.5 border rounded-xl text-sm"
         >
-          Back to Store
+          Cancel
         </button>
       </div>
     </div>
 
-    <!-- OWNER STOCK & ORDERS DASHBOARD -->
-    <div id="ownerDashboard" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow space-y-2 border-l-4 border-amber-500">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-base">Low Stock Alerts</h2>
-          <button
-            type="button"
-            id="ownerLogoutBtn"
-            class="text-xs text-red-600 font-bold"
-          >
-            Logout
-          </button>
-        </div>
-        <div id="lowStockList" class="text-xs space-y-1"></div>
+    <!-- Stock Panel (Hidden until PIN 1234) -->
+    <div id="stockPanel" class="hidden bg-white rounded-2xl p-4 shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base">Store Stock Manager</h2>
+        <button type="button" id="lockBtn" class="text-xs text-red-600 font-bold">Lock</button>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
-        <h3 class="font-bold text-base">Add New Grocery Item</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input
-            type="text"
-            id="newProdName"
-            placeholder="Item name (e.g. Fortune Oil 1L)"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-          <select id="newProdCategory" class="border rounded-xl p-2.5 text-sm bg-slate-50">
-            <option value="Staples & Grains">Staples & Grains</option>
-            <option value="Beverages & Dairy">Beverages & Dairy</option>
-            <option value="Snacks & Packaged">Snacks & Packaged</option>
-            <option value="Household & Personal">Household & Personal</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <input
-            type="number"
-            id="newProdRetail"
-            placeholder="Retail ₹"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-          <input
-            type="number"
-            id="newProdWholesale"
-            placeholder="Wholesale ₹"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-          <input
-            type="number"
-            id="newProdMinBulk"
-            placeholder="Min Bulk Qty"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-          <input
-            type="number"
-            id="newProdStock"
-            placeholder="Opening Stock"
-            class="border rounded-xl p-2.5 text-sm bg-slate-50"
-          />
-        </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          type="text"
+          id="itemNameInput"
+          placeholder="Item name (e.g. Atta 5kg)"
+          class="flex-1 border rounded-xl p-2.5 text-sm bg-slate-50"
+        />
+        <input
+          type="number"
+          id="itemQtyInput"
+          placeholder="Qty"
+          class="w-24 border rounded-xl p-2.5 text-sm bg-slate-50"
+        />
         <button
           type="button"
-          id="addProductBtn"
-          class="w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-gray-950 font-semibold px-4 py-2.5 rounded-xl text-sm"
+          id="saveItemBtn"
+          class="bg-amber-400 text-gray-950 font-semibold px-4 py-2.5 rounded-xl text-sm"
         >
-          Add Item to Stock
+          Save Item
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
-        <h3 class="font-bold text-base">Store Stock Inventory</h3>
-        <div id="ownerStockList" class="space-y-2"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-base">Customer & Wholesale Orders</h3>
-          <select id="orderFilter" class="border rounded-xl px-3 py-1.5 text-sm">
-            <option value="ALL">All Orders</option>
-            <option value="Retail">Retail Orders</option>
-            <option value="Wholesale">Wholesale Orders</option>
-          </select>
-        </div>
-        <div id="ownerOrdersList" class="space-y-2"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow space-y-2">
-        <h3 class="font-bold text-sm">Data Backup & Restore (JSON)</h3>
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            id="exportBackupBtn"
-            class="bg-gray-900 text-white text-xs font-semibold px-3 py-2 rounded-xl"
-          >
-            Download Backup JSON
-          </button>
-          <label class="bg-slate-100 border text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
-            Restore Backup JSON
-            <input type="file" id="importBackupInput" accept=".json" class="hidden" />
-          </label>
-        </div>
-      </div>
+      <div id="stockList" class="space-y-2"></div>
     </div>
   </div>
 
