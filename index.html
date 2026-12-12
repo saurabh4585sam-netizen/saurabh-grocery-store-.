@@ -12,7 +12,7 @@
     <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">Step 3: Order/Pickup • Wholesale • Stock & Backup</p>
+        <p class="text-xs text-gray-300">Step 4A: Order Status • Low Stock Alert</p>
       </div>
       <button
         type="button"
@@ -133,6 +133,12 @@
       <div class="flex items-center justify-between">
         <h2 class="font-bold text-base">Store Stock Manager</h2>
         <button type="button" id="lockBtn" class="text-xs text-red-600 font-bold">Lock</button>
+      </div>
+
+      <!-- Low Stock Alert Box -->
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-1">
+        <h3 class="font-bold text-xs text-amber-950">Low Stock Alert (≤ 3 Stock)</h3>
+        <div id="lowStockBox" class="text-xs space-y-1"></div>
       </div>
 
       <div class="space-y-2">
