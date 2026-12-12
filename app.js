@@ -7,6 +7,18 @@
   var mode = "Retail";
   var ownerWhatsapp = "";
 
+  function digitsOnly(val) {
+    var str = String(val || "");
+    var out = "";
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (ch >= "0" && ch <= "9") {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
   try {
     var savedItems = localStorage.getItem("sgs_step1_items");
     if (savedItems) items = JSON.parse(savedItems) || [];
@@ -23,7 +35,10 @@
 
   try {
     var savedWa = localStorage.getItem("sgs_owner_whatsapp");
-    if (savedWa) ownerWhatsapp = savedWa.replace(/\D/g, "").slice(-10);
+    if (savedWa) {
+      var d = digitsOnly(savedWa);
+      ownerWhatsapp = d.slice(-10);
+    }
   } catch (e) {
     ownerWhatsapp = "";
   }
@@ -43,7 +58,7 @@
   function saveWhatsappNumber() {
     var inp = document.getElementById("ownerWaInput");
     if (!inp) return;
-    var clean = inp.value.replace(/\D/g, "");
+    var clean = digitsOnly(inp.value);
     if (clean.length !== 10) {
       alert("Kripya apna 10-digit WhatsApp number daalein.");
       return;
@@ -57,7 +72,7 @@
 
   function buildWhatsappUrl(orderObj) {
     var lines = [
-      "*SAURABH GROCERY STORE — NEW ORDER*",
+      "*SAURABH GROCERY STORE - NEW ORDER*",
       "Mode: " + orderObj.mode + " (" + orderObj.type + ")",
       "Customer: " + orderObj.name + " (" + orderObj.phone + ")",
       "Items: " + orderObj.itemsSummary,
@@ -331,7 +346,7 @@
         '<div class="border rounded-xl p-2.5 text-xs space-y-2 bg-slate-50">' +
           '<div class="flex justify-between items-start gap-2">' +
             "<div>" +
-              '<b>' + o.name + " (" + o.phone + ")</b> • <span class='font-bold text-emerald-700'>₹" + o.total + "</span>" +
+              "<b>" + o.name + " (" + o.phone + ")</b> • <span class='font-bold text-emerald-700'>₹" + o.total + "</span>" +
               '<p class="text-[11px] text-gray-700">' + o.mode + " • " + o.type + "</p>" +
               '<p class="text-[11px] text-gray-600">' + o.itemsSummary + "</p>" +
               '<p class="text-[10px] text-gray-400">' + o.time + "</p>" +
@@ -502,7 +517,8 @@
           saveOrders();
         }
         if (parsed && parsed.ownerWhatsapp) {
-          ownerWhatsapp = String(parsed.ownerWhatsapp).replace(/\D/g, "").slice(-10);
+          var d = digitsOnly(parsed.ownerWhatsapp);
+          ownerWhatsapp = d.slice(-10);
           localStorage.setItem("sgs_owner_whatsapp", ownerWhatsapp);
         }
         renderStock();
@@ -559,16 +575,4 @@
     var unit = unitEl.value || "kg";
     var qty = Number(qtyEl.value);
     var retailPrice = Number(rEl.value) || 50;
-    var wholesalePrice = Number(wEl.value) || retailPrice;
-
-    if (!name || isNaN(qty) || qty < 0) {
-      alert("Item ka naam aur sahi Stock Qty daalein.");
-      return;
-    }
-
-    items.unshift({
-      name: name,
-      packSize: packSize,
-      unit: unit,
-      qty: qty,
-      retailPrice: retailPr
+    var wholesalePrice = Number(wEl.val
