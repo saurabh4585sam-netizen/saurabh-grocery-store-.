@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAURABH GROCERY STORE</title>
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen p-4">
@@ -12,7 +13,7 @@
     <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">Step 4A: Order Status • Low Stock Alert</p>
+        <p class="text-xs text-gray-300">Order Status • Low Stock Alert</p>
       </div>
       <button
         type="button"
@@ -104,4 +105,132 @@
     <!-- Owner PIN Box -->
     <div id="pinBox" class="hidden bg-white rounded-2xl p-4 shadow space-y-3">
       <h2 class="font-bold text-base">Owner PIN Login</h2>
-      
+      <input
+        type="password"
+        id="pinInput"
+        placeholder="Enter PIN (1234)"
+        class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
+      />
+      <div class="flex gap-2">
+        <button
+          type="button"
+          id="pinSubmitBtn"
+          class="flex-1 bg-gray-900 text-white font-semibold py-2.5 rounded-xl text-sm"
+        >
+          Unlock Stock
+        </button>
+        <button
+          type="button"
+          id="pinCancelBtn"
+          class="px-4 py-2.5 border rounded-xl text-sm"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Stock Panel -->
+    <div id="stockPanel" class="hidden bg-white rounded-2xl p-4 shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base">Store Stock Manager</h2>
+        <button type="button" id="lockBtn" class="text-xs text-red-600 font-bold">Lock</button>
+      </div>
+
+      <!-- Low Stock Alert Box -->
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-1">
+        <h3 class="font-bold text-xs text-amber-950">Low Stock Alert (≤ 3 Stock)</h3>
+        <div id="lowStockBox" class="text-xs space-y-1"></div>
+      </div>
+
+      <div class="space-y-2">
+        <input
+          type="text"
+          id="itemNameInput"
+          placeholder="Item name (e.g. Namak, Aata, Sarso Tel)"
+          class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
+        />
+
+        <div class="grid grid-cols-3 gap-2">
+          <input
+            type="number"
+            step="any"
+            id="packSizeInput"
+            placeholder="Pack (e.g. 1, 5)"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+          <select
+            id="unitSelect"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          >
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L (Litre)</option>
+            <option value="mL">mL</option>
+            <option value="pcs">pcs</option>
+            <option value="pack">pack</option>
+            <option value="crate">crate</option>
+            <option value="dozen">dozen</option>
+          </select>
+          <input
+            type="number"
+            id="itemQtyInput"
+            placeholder="Stock Qty"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            id="retailPriceInput"
+            placeholder="Retail Price ₹"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+          <input
+            type="number"
+            id="wholesalePriceInput"
+            placeholder="Wholesale Price ₹"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="saveItemBtn"
+          class="w-full bg-amber-400 text-gray-950 font-semibold py-2.5 rounded-xl text-sm"
+        >
+          Save Item With Rate & Measurement
+        </button>
+      </div>
+
+      <div id="stockList" class="space-y-2"></div>
+
+      <!-- Saved Orders List -->
+      <div class="pt-3 border-t space-y-2">
+        <h3 class="font-bold text-sm">Saved Orders (Pickup / Delivery / Wholesale)</h3>
+        <div id="ordersListBox" class="space-y-2"></div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="pt-3 border-t space-y-2">
+        <h3 class="font-bold text-xs">Backup & Restore (JSON)</h3>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="exportJsonBtn"
+            class="bg-gray-900 text-white text-xs font-semibold px-3 py-2 rounded-xl"
+          >
+            Download Backup
+          </button>
+          <label class="bg-slate-100 border text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            Restore Backup
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
