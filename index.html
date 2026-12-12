@@ -155,22 +155,19 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- Header -->
     <div class="header">
       <div>
         <h1>SAURABH GROCERY STORE</h1>
         <p>Order Status • Low Stock Alert • Stock</p>
       </div>
-      <button type="button" id="loginToggleBtn" class="btn-login">Store Stock Login</button>
+      <button type="button" id="loginToggleBtn" class="btn-login" onclick="sgsShowPin()">Store Stock Login</button>
     </div>
 
-    <!-- Buyer Mode Switch -->
     <div id="buyerModeBar" class="card mode-grid">
       <button type="button" id="retailModeBtn" style="background:#111827;color:#fff;">Customer Order / Pickup</button>
       <button type="button" id="wholesaleModeBtn" style="background:#f1f5f9;color:#0f172a;">Wholesale (Bulk)</button>
     </div>
 
-    <!-- Home / Buyer View -->
     <div id="homeBox">
       <div class="card">
         <p id="modeNote" style="margin:0 0 6px;font-size:12px;font-weight:700;color:#047857;">
@@ -210,21 +207,19 @@
       </div>
     </div>
 
-    <!-- Owner PIN Box -->
     <div id="pinBox" class="card hidden">
       <h2 style="margin:0 0 10px;font-size:15px;">Owner PIN Login</h2>
       <input type="password" id="pinInput" placeholder="Enter PIN (1234)" />
       <div class="row-2">
-        <button type="button" id="pinSubmitBtn" class="btn-dark">Unlock Stock</button>
-        <button type="button" id="pinCancelBtn" class="btn-light">Cancel</button>
+        <button type="button" id="pinSubmitBtn" class="btn-dark" onclick="sgsCheckPin()">Unlock Stock</button>
+        <button type="button" id="pinCancelBtn" class="btn-light" onclick="sgsShowHome()">Cancel</button>
       </div>
     </div>
 
-    <!-- Stock Panel -->
     <div id="stockPanel" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h2 style="margin:0;font-size:15px;">Store Stock Manager</h2>
-        <button type="button" id="lockBtn" style="background:none;border:0;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">Lock</button>
+        <button type="button" id="lockBtn" onclick="sgsShowHome()" style="background:none;border:0;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">Lock</button>
       </div>
 
       <div class="alert-box">
@@ -246,5 +241,67 @@
           <option value="crate">crate</option>
           <option value="dozen">dozen</option>
         </select>
-        <input type="number" id="itemQtyInput" placeholder="Stock Qty" style="margin-
-          
+        <input type="number" id="itemQtyInput" placeholder="Stock Qty" style="margin-bottom:0;" />
+      </div>
+
+      <div class="row-2" style="margin-top:8px;">
+        <input type="number" id="retailPriceInput" placeholder="Retail Price ₹" style="margin-bottom:0;" />
+        <input type="number" id="wholesalePriceInput" placeholder="Wholesale Price ₹" style="margin-bottom:0;" />
+      </div>
+
+      <button type="button" id="saveItemBtn" class="btn-amber" style="margin-top:10px;">Save Item With Rate & Measurement</button>
+
+      <div id="stockList" style="margin-top:12px;"></div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px;font-size:14px;">Saved Orders (Pickup / Delivery / Wholesale)</h3>
+        <div id="ordersListBox"></div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px;font-size:12px;">Backup & Restore (JSON)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="exportJsonBtn" class="btn-light" style="background:#111827;color:#fff;border:0;">Download Backup</button>
+          <label class="btn-light" style="cursor:pointer;">
+            Restore Backup
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.sgsShowPin = function () {
+      document.getElementById("homeBox").classList.add("hidden");
+      document.getElementById("buyerModeBar").classList.add("hidden");
+      document.getElementById("stockPanel").classList.add("hidden");
+      var box = document.getElementById("pinBox");
+      box.classList.remove("hidden");
+      var inp = document.getElementById("pinInput");
+      inp.value = "";
+      inp.focus();
+    };
+
+    window.sgsShowHome = function () {
+      document.getElementById("pinBox").classList.add("hidden");
+      document.getElementById("stockPanel").classList.add("hidden");
+      document.getElementById("homeBox").classList.remove("hidden");
+      document.getElementById("buyerModeBar").classList.remove("hidden");
+      if (typeof window.sgsRefreshHome === "function") window.sgsRefreshHome();
+    };
+
+    window.sgsCheckPin = function () {
+      var val = document.getElementById("pinInput").value.trim();
+      if (val === "1234") {
+        document.getElementById("pinBox").classList.add("hidden");
+        document.getElementById("stockPanel").classList.remove("hidden");
+        if (typeof window.sgsRefreshStock === "function") window.sgsRefreshStock();
+      } else {
+        alert("PIN galat hai. 1234 daalein.");
+      }
+    };
+  </script>
+  <script src="./app.js"></script>
+</body>
+</html>
