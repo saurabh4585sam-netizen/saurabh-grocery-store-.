@@ -46,14 +46,20 @@
       var unitSuffix = it.unit === "crate" ? " crates" : it.unit === "pack" ? " packs" : " units";
 
       html +=
-        '<div class="border rounded-xl p-3 flex items-center justify-between gap-2">' +
-          "<div>" +
-            '<p class="font-bold text-xs">' + it.name + ' <span class="text-amber-700">(' + measureText + ")</span></p>" +
-            '<p class="text-[11px] text-gray-600">Pack: <b>' + measureText + "</b> • Stock: <b>" + qtyNum + unitSuffix + "</b></p>" +
+        '<div class="border rounded-xl p-3 space-y-2">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            "<div>" +
+              '<p class="font-bold text-xs">' + it.name + ' <span class="text-amber-700">(' + measureText + ")</span></p>" +
+              '<p class="text-[11px] text-gray-600">Pack: <b>' + measureText + "</b> • Stock: <b>" + qtyNum + unitSuffix + "</b></p>" +
+            "</div>" +
+            '<div class="flex items-center gap-1.5">' +
+              '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn w-7 h-7 border rounded-lg font-bold">-</button>' +
+              '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn w-7 h-7 border rounded-lg font-bold">+</button>' +
+            "</div>" +
           "</div>" +
-          '<div class="flex items-center gap-1.5">' +
-            '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn w-7 h-7 border rounded-lg font-bold">-</button>' +
-            '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn w-7 h-7 border rounded-lg font-bold">+</button>' +
+          '<div class="flex items-center gap-2 pt-1 border-t border-slate-100">' +
+            '<button type="button" data-edit-idx="' + i + '" class="edit-item-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-gray-900 text-xs font-semibold">Edit</button>' +
+            '<button type="button" data-del-idx="' + i + '" class="del-item-btn px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold ml-auto">Delete</button>' +
           "</div>" +
         "</div>";
     }
@@ -71,6 +77,75 @@
         }
       });
     }
+
+    var editBtns = document.querySelectorAll(".edit-item-btn");
+    for (var k = 0; k < editBtns.length; k++) {
+      editBtns[k].addEventListener("click", function () {
+        var idx = Number(this.getAttribute("data-edit-idx"));
+        editItem(idx);
+      });
+    }
+
+    var delBtns = document.querySelectorAll(".del-item-btn");
+    for (var m = 0; m < delBtns.length; m++) {
+      delBtns[m].addEventListener("click", function () {
+        var idx = Number(this.getAttribute("data-del-idx"));
+        deleteItem(idx);
+      });
+    }
+  }
+
+  function editItem(idx) {
+    var current = items[idx];
+    if (!current) return;
+
+    var newName = prompt("Item ka naam:", current.name);
+    if (newName === null) return;
+    newName = newName.trim();
+    if (!newName) {
+      alert("Item ka naam khali nahi ho sakta.");
+      return;
+    }
+
+    var newPackRaw = prompt("Pack size (jaise 1, 5, 500):", current.packSize || 1);
+    if (newPackRaw === null) return;
+    var newPack = Number(newPackRaw);
+    if (isNaN(newPack) || newPack <= 0) {
+      alert("Sahi pack size daalein (0 se bada).");
+      return;
+    }
+
+    var newUnit = prompt("Unit (kg, g, L, mL, pcs, pack, crate, dozen):", current.unit || "pcs");
+    if (newUnit === null) return;
+    newUnit = newUnit.trim() || "pcs";
+
+    var newQtyRaw = prompt("Stock quantity:", Number(current.qty || 0));
+    if (newQtyRaw === null) return;
+    var newQty = Number(newQtyRaw);
+    if (isNaN(newQty) || newQty < 0) {
+      alert("Sahi stock quantity daalein.");
+      return;
+    }
+
+    items[idx] = {
+      name: newName,
+      packSize: newPack,
+      unit: newUnit,
+      qty: newQty
+    };
+    saveItems();
+    renderStock();
+  }
+
+  function deleteItem(idx) {
+    var target = items[idx];
+    if (!target) return;
+    var ok = confirm('Kya aap "' + target.name + '" ko delete karna chahte hain?');
+    if (!ok) return;
+
+    items.splice(idx, 1);
+    saveItems();
+    renderStock();
   }
 
   function showPinBox() {
