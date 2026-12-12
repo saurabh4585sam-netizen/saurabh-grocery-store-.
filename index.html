@@ -12,7 +12,7 @@
     <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">Step 2: Order/Pickup • Wholesale • Stock</p>
+        <p class="text-xs text-gray-300">Step 3: Order/Pickup • Wholesale • Stock & Backup</p>
       </div>
       <button
         type="button"
@@ -197,6 +197,30 @@
       </div>
 
       <div id="stockList" class="space-y-2"></div>
+
+      <!-- Saved Orders List -->
+      <div class="pt-3 border-t space-y-2">
+        <h3 class="font-bold text-sm">Saved Orders (Pickup / Delivery / Wholesale)</h3>
+        <div id="ordersListBox" class="space-y-2"></div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="pt-3 border-t space-y-2">
+        <h3 class="font-bold text-xs">Backup & Restore (JSON)</h3>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="exportJsonBtn"
+            class="bg-gray-900 text-white text-xs font-semibold px-3 py-2 rounded-xl"
+          >
+            Download Backup
+          </button>
+          <label class="bg-slate-100 border text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            Restore Backup
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
