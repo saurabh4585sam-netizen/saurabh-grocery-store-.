@@ -12,7 +12,7 @@
     <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">Step 1B: Stock With Unit & Measurement</p>
+        <p class="text-xs text-gray-300">Step 2: Order/Pickup • Wholesale • Stock</p>
       </div>
       <button
         type="button"
@@ -23,13 +23,82 @@
       </button>
     </div>
 
-    <!-- Home Status Box -->
-    <div id="homeBox" class="bg-white rounded-2xl p-4 shadow space-y-2">
-      <p class="font-bold text-sm">Store Stock With Measurement Ready</p>
-      <p class="text-xs text-gray-600">
-        Upar <b>Store Stock Login</b> dabakar PIN <b>1234</b> se item ka <b>Pack Size</b>, <b>Unit (kg / L / pcs / pack / crate)</b> aur <b>Stock</b> set karein.
-      </p>
-      <p id="itemCounter" class="text-xs font-semibold text-emerald-700"></p>
+    <!-- Buyer Mode Switch -->
+    <div id="buyerModeBar" class="bg-white rounded-2xl p-2 shadow grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        id="retailModeBtn"
+        class="py-2 px-3 rounded-xl text-xs font-bold bg-gray-900 text-white"
+      >
+        Customer Order / Pickup
+      </button>
+      <button
+        type="button"
+        id="wholesaleModeBtn"
+        class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-gray-800"
+      >
+        Wholesale (Bulk)
+      </button>
+    </div>
+
+    <!-- Home / Buyer View -->
+    <div id="homeBox" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow space-y-2">
+        <p id="modeNote" class="text-xs font-semibold text-emerald-700">
+          Retail Mode: Ghar baithe order karein ya store pickup chunein.
+        </p>
+        <p id="itemCounter" class="text-xs text-gray-600"></p>
+      </div>
+
+      <!-- Items List for Ordering -->
+      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
+        <h2 class="font-bold text-sm">Select Items to Order</h2>
+        <div id="shopItemsList" class="space-y-2"></div>
+      </div>
+
+      <!-- Cart & Order Form -->
+      <div class="bg-white rounded-2xl p-4 shadow space-y-3">
+        <h2 class="font-bold text-sm">Cart & Order Details</h2>
+        <div id="cartBox" class="space-y-2 text-xs">
+          <p class="text-gray-500">Cart khaali hai. Upar se item add karein.</p>
+        </div>
+
+        <div class="bg-slate-50 border rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <span class="font-semibold">Total Amount</span>
+          <span id="totalAmountText" class="text-base font-extrabold">₹0</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="pickupOrDelivery" class="border rounded-xl p-2.5 text-xs bg-slate-50">
+            <option value="Store Pickup">Store Pickup</option>
+            <option value="Home Delivery">Home Delivery</option>
+          </select>
+          <input
+            type="text"
+            id="custName"
+            placeholder="Name / Shop Name"
+            class="border rounded-xl p-2.5 text-xs bg-slate-50"
+          />
+        </div>
+
+        <input
+          type="tel"
+          id="custPhone"
+          maxlength="10"
+          placeholder="10-digit Phone Number"
+          class="w-full border rounded-xl p-2.5 text-xs bg-slate-50"
+        />
+
+        <button
+          type="button"
+          id="placeOrderBtn"
+          class="w-full bg-gray-900 text-white font-semibold py-2.5 rounded-xl text-sm"
+        >
+          Place Order
+        </button>
+
+        <div id="orderMsg" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900"></div>
+      </div>
     </div>
 
     <!-- Owner PIN Box -->
@@ -103,12 +172,27 @@
           />
         </div>
 
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            id="retailPriceInput"
+            placeholder="Retail Price ₹"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+          <input
+            type="number"
+            id="wholesalePriceInput"
+            placeholder="Wholesale Price ₹"
+            class="border rounded-xl p-2.5 text-sm bg-slate-50"
+          />
+        </div>
+
         <button
           type="button"
           id="saveItemBtn"
           class="w-full bg-amber-400 text-gray-950 font-semibold py-2.5 rounded-xl text-sm"
         >
-          Save Item With Measurement
+          Save Item With Rate & Measurement
         </button>
       </div>
 
