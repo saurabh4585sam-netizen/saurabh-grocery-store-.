@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAURABH GROCERY STORE</title>
-  <meta name="theme-color" content="#111827" />
-  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen p-4">
@@ -14,7 +12,7 @@
     <div class="bg-gray-900 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-lg font-bold">SAURABH GROCERY STORE</h1>
-        <p class="text-xs text-gray-300">WhatsApp Order Alert • Order/Pickup • Wholesale</p>
+        <p class="text-xs text-gray-300">Order/Pickup • Wholesale • WhatsApp Alert</p>
       </div>
       <button
         type="button"
@@ -96,10 +94,18 @@
           id="placeOrderBtn"
           class="w-full bg-gray-900 text-white font-semibold py-2.5 rounded-xl text-sm"
         >
-          Place Order & Send WhatsApp
+          Place Order
         </button>
 
         <div id="orderMsg" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-2"></div>
+
+        <button
+          type="button"
+          id="openWaOrderBtn"
+          class="w-full bg-emerald-600 text-white font-semibold py-2 rounded-xl text-xs"
+        >
+          Send Last Order on WhatsApp
+        </button>
       </div>
     </div>
 
@@ -139,7 +145,7 @@
 
       <!-- Owner WhatsApp Number Setting -->
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-        <h3 class="font-bold text-xs text-emerald-950">Owner WhatsApp Alert Number (10 digits)</h3>
+        <h3 class="font-bold text-xs text-emerald-950">Owner WhatsApp Number (10 digits)</h3>
         <div class="flex gap-2">
           <input
             type="tel"
@@ -254,12 +260,6 @@
   </div>
 
   <script src="./app.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
-      });
-    }
-  </script>
+  <script src="./whatsapp-alert.js"></script>
 </body>
 </html>
