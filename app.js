@@ -5,17 +5,6 @@
   var orders = [];
   var cart = [];
   var mode = "Retail";
-  var ownerWhatsapp = "";
-
-  function onlyDigits(str) {
-    var s = String(str || "");
-    var out = "";
-    for (var i = 0; i < s.length; i++) {
-      var ch = s.charAt(i);
-      if (ch >= "0" && ch <= "9") out += ch;
-    }
-    return out;
-  }
 
   try {
     var savedItems = localStorage.getItem("sgs_step1_items");
@@ -31,13 +20,6 @@
     orders = [];
   }
 
-  try {
-    var savedWa = localStorage.getItem("sgs_owner_whatsapp");
-    if (savedWa) ownerWhatsapp = onlyDigits(savedWa).slice(-10);
-  } catch (e) {
-    ownerWhatsapp = "";
-  }
-
   function saveItems() {
     try {
       localStorage.setItem("sgs_step1_items", JSON.stringify(items));
@@ -48,41 +30,6 @@
     try {
       localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
     } catch (e) {}
-  }
-
-  function saveWaNumber() {
-    var inp = document.getElementById("ownerWaInput");
-    if (!inp) return;
-    var num = onlyDigits(inp.value).slice(-10);
-    if (num.length !== 10) {
-      alert("10-digit WhatsApp number daalein.");
-      return;
-    }
-    ownerWhatsapp = num;
-    try {
-      localStorage.setItem("sgs_owner_whatsapp", ownerWhatsapp);
-    } catch (e) {}
-    alert("WhatsApp number save ho gaya: +91 " + ownerWhatsapp);
-  }
-
-  function sendLastOrderWhatsapp() {
-    if (!orders.length) {
-      alert("Abhi koi order nahi hai.");
-      return;
-    }
-    var o = orders[0];
-    var msg =
-      "*SAURABH GROCERY STORE - ORDER*\n" +
-      "Mode: " + o.mode + " (" + o.type + ")\n" +
-      "Customer: " + o.name + " (" + o.phone + ")\n" +
-      "Items: " + o.itemsSummary + "\n" +
-      "Total: Rs." + o.total;
-
-    var url = ownerWhatsapp
-      ? "https://wa.me/91" + ownerWhatsapp + "?text=" + encodeURIComponent(msg)
-      : "https://wa.me/?text=" + encodeURIComponent(msg);
-
-    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function formatMeasurement(item) {
@@ -365,9 +312,6 @@
   function renderStock() {
     updateCounter();
     renderLowStockAlert();
-    var waInp = document.getElementById("ownerWaInput");
-    if (waInp && ownerWhatsapp) waInp.value = ownerWhatsapp;
-
     var listEl = document.getElementById("stockList");
     if (!listEl) return;
 
@@ -587,4 +531,6 @@
   document.getElementById("pinCancelBtn").addEventListener("click", showHomeBox);
   document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
   document.getElementById("lockBtn").addEventListener("click", showHomeBox);
-  document.getElementById("saveWaBtn").addEventList
+  document.getElementById("saveItemBtn").addEventListener("click", addItem);
+  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("
+                                                                                           
