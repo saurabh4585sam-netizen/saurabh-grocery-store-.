@@ -108,7 +108,8 @@
     var addBtns = document.querySelectorAll(".add-shop-btn");
     for (var j = 0; j < addBtns.length; j++) {
       addBtns[j].addEventListener("click", function () {
-        addToCart(Number(this.getAttribute("data-shop-idx")));
+        var idx = Number(this.getAttribute("data-shop-idx"));
+        addToCart(idx);
       });
     }
   }
@@ -285,7 +286,7 @@
         '<div class="border rounded-xl p-2.5 text-xs space-y-2 bg-slate-50">' +
           '<div class="flex justify-between items-start gap-2">' +
             "<div>" +
-              "<b>" + o.name + " (" + o.phone + ")</b> • <span class='font-bold text-emerald-700'>₹" + o.total + "</span>" +
+              '<b>' + o.name + " (" + o.phone + ")</b> • <span class='font-bold text-emerald-700'>₹" + o.total + "</span>" +
               '<p class="text-[11px] text-gray-700">' + o.mode + " • " + o.type + "</p>" +
               '<p class="text-[11px] text-gray-600">' + o.itemsSummary + "</p>" +
               '<p class="text-[10px] text-gray-400">' + o.time + "</p>" +
@@ -532,5 +533,13 @@
   document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
   document.getElementById("lockBtn").addEventListener("click", showHomeBox);
   document.getElementById("saveItemBtn").addEventListener("click", addItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("
-                                                                                           
+  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("Retail"); });
+  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { setMode("Wholesale"); });
+  document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
+  document.getElementById("exportJsonBtn").addEventListener("click", exportBackup);
+  document.getElementById("importJsonInput").addEventListener("change", importBackup);
+
+  renderShopItems();
+  renderCart();
+})();
+  
