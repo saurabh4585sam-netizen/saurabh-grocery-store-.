@@ -1,5 +1,6 @@
 (function () {
   var PIN = "1234";
+  var LOW_STOCK_THRESHOLD = 3;
   var items = [];
   var orders = [];
   var cart = [];
@@ -206,6 +207,7 @@
       phone: phone,
       itemsSummary: summaryParts.join(", "),
       total: total,
+      status: "Pending",
       time: new Date().toLocaleString()
     });
 
@@ -224,6 +226,40 @@
     renderCart();
   }
 
+  function renderLowStockAlert() {
+    var box = document.getElementById("lowStockBox");
+    if (!box) return;
+
+    var lowList = [];
+    for (var i = 0; i < items.length; i++) {
+      var q = Number(items[i].qty || 0);
+      if (q <= LOW_STOCK_THRESHOLD) {
+        lowList.push({ item: items[i], qty: q });
+      }
+    }
+
+    if (!lowList.length) {
+      box.innerHTML = '<p class="text-emerald-800 font-medium">Sabhi items ka stock safe hai (3 se zyada).</p>';
+      return;
+    }
+
+    var html = "";
+    for (var j = 0; j < lowList.length; j++) {
+      var entry = lowList[j];
+      var tag = entry.qty === 0 ? "OUT OF STOCK" : "LOW STOCK";
+      html +=
+        '<p class="text-red-800">• <b>' + entry.item.name + " (" + formatMeasurement(entry.item) + ")</b> — <b>" + entry.qty + "</b> left [" + tag + "]</p>";
+    }
+    box.innerHTML = html;
+  }
+
+  function updateOrderStatus(orderIdx, nextStatus) {
+    if (!orders[orderIdx]) return;
+    orders[orderIdx].status = nextStatus;
+    saveOrders();
+    renderOrdersList();
+  }
+
   function renderOrdersList() {
     var box = document.getElementById("ordersListBox");
     if (!box) return;
@@ -236,22 +272,47 @@
     var html = "";
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
+      var currentStatus = o.status || "Pending";
+      var badgeClass =
+        currentStatus === "Completed"
+          ? "bg-emerald-100 text-emerald-800"
+          : currentStatus === "Cancelled"
+          ? "bg-red-100 text-red-700"
+          : currentStatus === "Packed"
+          ? "bg-amber-100 text-amber-900"
+          : "bg-slate-200 text-gray-800";
+
       html +=
-        '<div class="border rounded-xl p-2.5 text-xs space-y-1 bg-slate-50">' +
-          '<div class="flex justify-between gap-2">' +
-            '<b>' + o.name + " (" + o.phone + ")</b>" +
-            '<span class="font-bold text-emerald-700">₹' + o.total + "</span>" +
+        '<div class="border rounded-xl p-2.5 text-xs space-y-2 bg-slate-50">' +
+          '<div class="flex justify-between items-start gap-2">' +
+            "<div>" +
+              '<b>' + o.name + " (" + o.phone + ")</b> • <span class='font-bold text-emerald-700'>₹" + o.total + "</span>" +
+              '<p class="text-[11px] text-gray-700">' + o.mode + " • " + o.type + "</p>" +
+              '<p class="text-[11px] text-gray-600">' + o.itemsSummary + "</p>" +
+              '<p class="text-[10px] text-gray-400">' + o.time + "</p>" +
+            "</div>" +
+            '<span class="text-[10px] px-2 py-1 rounded-lg font-bold shrink-0 ' + badgeClass + '">' + currentStatus + "</span>" +
           "</div>" +
-          '<p class="text-[11px] text-gray-700">' + o.mode + " • " + o.type + "</p>" +
-          '<p class="text-[11px] text-gray-600">' + o.itemsSummary + "</p>" +
-          '<p class="text-[10px] text-gray-400">' + o.time + "</p>" +
+          '<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Packed" class="ord-st-btn px-2 py-1 rounded-lg bg-amber-100 text-amber-950 text-[11px] font-semibold">Packed</button>' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Completed" class="ord-st-btn px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-semibold">Completed</button>' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Cancelled" class="ord-st-btn px-2 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-semibold">Cancel</button>' +
+          "</div>" +
         "</div>";
     }
     box.innerHTML = html;
+
+    var stBtns = document.querySelectorAll(".ord-st-btn");
+    for (var k = 0; k < stBtns.length; k++) {
+      stBtns[k].addEventListener("click", function () {
+        updateOrderStatus(Number(this.getAttribute("data-ord-idx")), this.getAttribute("data-st"));
+      });
+    }
   }
 
   function renderStock() {
     updateCounter();
+    renderLowStockAlert();
     var listEl = document.getElementById("stockList");
     if (!listEl) return;
 
@@ -265,12 +326,13 @@
         var qtyNum = Number(it.qty || 0);
         var rPrice = Number(it.retailPrice || 50);
         var wPrice = Number(it.wholesalePrice || rPrice);
+        var lowTag = qtyNum <= LOW_STOCK_THRESHOLD ? ' <span class="text-red-600 font-bold">(Low)</span>' : "";
 
         html +=
           '<div class="border rounded-xl p-3 space-y-2">' +
             '<div class="flex items-center justify-between gap-2">' +
               "<div>" +
-                '<p class="font-bold text-xs">' + it.name + ' <span class="text-amber-700">(' + measureText + ")</span></p>" +
+                '<p class="font-bold text-xs">' + it.name + ' <span class="text-amber-700">(' + measureText + ")</span>" + lowTag + "</p>" +
                 '<p class="text-[11px] text-gray-600">Stock: <b>' + qtyNum + "</b> • Retail: ₹" + rPrice + " • Wholesale: ₹" + wPrice + "</p>" +
               "</div>" +
               '<div class="flex items-center gap-1.5">' +
