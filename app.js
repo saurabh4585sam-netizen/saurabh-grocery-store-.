@@ -5,6 +5,7 @@
   var orders = [];
   var cart = [];
   var mode = "Retail";
+  var ownerWhatsapp = "";
 
   try {
     var savedItems = localStorage.getItem("sgs_step1_items");
@@ -20,6 +21,13 @@
     orders = [];
   }
 
+  try {
+    var savedWa = localStorage.getItem("sgs_owner_whatsapp");
+    if (savedWa) ownerWhatsapp = savedWa.replace(/\D/g, "").slice(-10);
+  } catch (e) {
+    ownerWhatsapp = "";
+  }
+
   function saveItems() {
     try {
       localStorage.setItem("sgs_step1_items", JSON.stringify(items));
@@ -30,6 +38,37 @@
     try {
       localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
     } catch (e) {}
+  }
+
+  function saveWhatsappNumber() {
+    var inp = document.getElementById("ownerWaInput");
+    if (!inp) return;
+    var clean = inp.value.replace(/\D/g, "");
+    if (clean.length !== 10) {
+      alert("Kripya apna 10-digit WhatsApp number daalein.");
+      return;
+    }
+    ownerWhatsapp = clean;
+    try {
+      localStorage.setItem("sgs_owner_whatsapp", ownerWhatsapp);
+    } catch (e) {}
+    alert("WhatsApp alert number save ho gaya: +91 " + ownerWhatsapp);
+  }
+
+  function buildWhatsappUrl(orderObj) {
+    var lines = [
+      "*SAURABH GROCERY STORE — NEW ORDER*",
+      "Mode: " + orderObj.mode + " (" + orderObj.type + ")",
+      "Customer: " + orderObj.name + " (" + orderObj.phone + ")",
+      "Items: " + orderObj.itemsSummary,
+      "Total Amount: Rs." + orderObj.total,
+      "Time: " + orderObj.time
+    ];
+    var text = encodeURIComponent(lines.join("\n"));
+    if (ownerWhatsapp && ownerWhatsapp.length === 10) {
+      return "https://wa.me/91" + ownerWhatsapp + "?text=" + text;
+    }
+    return "https://wa.me/?text=" + text;
   }
 
   function formatMeasurement(item) {
@@ -199,7 +238,7 @@
       summaryParts.push(it.name + " (" + formatMeasurement(it) + ") ×" + c.qty);
     }
 
-    orders.unshift({
+    var createdOrder = {
       id: Date.now(),
       mode: mode,
       type: type,
@@ -209,17 +248,22 @@
       total: total,
       status: "Pending",
       time: new Date().toLocaleString()
-    });
+    };
 
+    orders.unshift(createdOrder);
     saveItems();
     saveOrders();
     cart = [];
     document.getElementById("custName").value = "";
     document.getElementById("custPhone").value = "";
 
+    var waUrl = buildWhatsappUrl(createdOrder);
+
     if (msgBox) {
       msgBox.classList.remove("hidden");
-      msgBox.innerHTML = "<b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + "). Stock update ho gaya hai.";
+      msgBox.innerHTML =
+        "<p><b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + ").</p>" +
+        '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs">Send Order Update on WhatsApp</a>';
     }
 
     renderShopItems();
@@ -281,6 +325,7 @@
           : currentStatus === "Packed"
           ? "bg-amber-100 text-amber-900"
           : "bg-slate-200 text-gray-800";
+      var waLink = buildWhatsappUrl(o);
 
       html +=
         '<div class="border rounded-xl p-2.5 text-xs space-y-2 bg-slate-50">' +
@@ -297,6 +342,7 @@
             '<button type="button" data-ord-idx="' + i + '" data-st="Packed" class="ord-st-btn px-2 py-1 rounded-lg bg-amber-100 text-amber-950 text-[11px] font-semibold">Packed</button>' +
             '<button type="button" data-ord-idx="' + i + '" data-st="Completed" class="ord-st-btn px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-semibold">Completed</button>' +
             '<button type="button" data-ord-idx="' + i + '" data-st="Cancelled" class="ord-st-btn px-2 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-semibold">Cancel</button>' +
+            '<a href="' + waLink + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold ml-auto">WhatsApp</a>' +
           "</div>" +
         "</div>";
     }
@@ -313,6 +359,11 @@
   function renderStock() {
     updateCounter();
     renderLowStockAlert();
+    var waInp = document.getElementById("ownerWaInput");
+    if (waInp && ownerWhatsapp) {
+      waInp.value = ownerWhatsapp;
+    }
+
     var listEl = document.getElementById("stockList");
     if (!listEl) return;
 
@@ -423,6 +474,7 @@
     var payload = {
       items: items,
       orders: orders,
+      ownerWhatsapp: ownerWhatsapp,
       exportedAt: new Date().toISOString()
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -448,6 +500,10 @@
         if (parsed && parsed.orders) {
           orders = parsed.orders;
           saveOrders();
+        }
+        if (parsed && parsed.ownerWhatsapp) {
+          ownerWhatsapp = String(parsed.ownerWhatsapp).replace(/\D/g, "").slice(-10);
+          localStorage.setItem("sgs_owner_whatsapp", ownerWhatsapp);
         }
         renderStock();
         renderShopItems();
@@ -515,30 +571,4 @@
       packSize: packSize,
       unit: unit,
       qty: qty,
-      retailPrice: retailPrice,
-      wholesalePrice: wholesalePrice
-    });
-    saveItems();
-
-    nameEl.value = "";
-    packEl.value = "";
-    qtyEl.value = "";
-    rEl.value = "";
-    wEl.value = "";
-    renderStock();
-  }
-
-  document.getElementById("loginToggleBtn").addEventListener("click", showPinBox);
-  document.getElementById("pinCancelBtn").addEventListener("click", showHomeBox);
-  document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
-  document.getElementById("lockBtn").addEventListener("click", showHomeBox);
-  document.getElementById("saveItemBtn").addEventListener("click", addItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("Retail"); });
-  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { setMode("Wholesale"); });
-  document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
-  document.getElementById("exportJsonBtn").addEventListener("click", exportBackup);
-  document.getElementById("importJsonInput").addEventListener("change", importBackup);
-
-  renderShopItems();
-  renderCart();
-})();
+      retailPrice: retailPr
