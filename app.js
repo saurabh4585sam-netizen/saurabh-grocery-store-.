@@ -11,6 +11,7 @@
   var mode = "Retail";
   var lastWa = "";
   var lastAmt = 0;
+  var draftImage = "";
 
   try {
     var d1 = localStorage.getItem("sgs_step1_items");
@@ -27,7 +28,9 @@
   }
 
   function saveI() {
-    try { localStorage.setItem("sgs_step1_items", JSON.stringify(items)); } catch (e) {}
+    try { localStorage.setItem("sgs_step1_items", JSON.stringify(items)); } catch (e) {
+      alert("Storage limit full ho gayi hai. Chhoti photo ya image URL use karein.");
+    }
   }
 
   function saveO() {
@@ -42,6 +45,58 @@
     var r = Number(it.retailPrice || 50);
     var w = Number(it.wholesalePrice || r);
     return mode === "Wholesale" ? w : r;
+  }
+
+  function imageHtml(it) {
+    var src = it && it.image ? String(it.image).trim() : "";
+    if (!src) {
+      return '<div class="item-thumb-placeholder">No<br/>Photo</div>';
+    }
+    return '<img src="' + src.replace(/"/g, "&quot;") + '" alt="' + String(it.name || "Item").replace(/"/g, "&quot;") + '" class="item-thumb" onerror="this.outerHTML=\'<div class=item-thumb-placeholder>No<br/>Photo</div>\'" />';
+  }
+
+  function updateDraftPreview() {
+    var urlEl = document.getElementById("itemImageUrlInput");
+    var prev = document.getElementById("newItemImagePreview");
+    var typedUrl = urlEl ? urlEl.value.trim() : "";
+    var activeSrc = typedUrl || draftImage;
+    if (!prev) return;
+    if (activeSrc) {
+      prev.src = activeSrc;
+      prev.classList.remove("hidden");
+    } else {
+      prev.src = "";
+      prev.classList.add("hidden");
+    }
+  }
+
+  function compressImageFile(file, callback) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 280;
+        var w = img.width || maxW;
+        var h = img.height || maxW;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        callback(dataUrl);
+      };
+      img.onerror = function () {
+        callback("");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function cartSum() {
@@ -118,11 +173,13 @@
       var bt = q <= 0 ? "Out" : "Add ₹" + pr;
 
       h += '<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">';
-      h += "<div>";
+      h += '<div style="display:flex;align-items:center;gap:10px;min-width:0;">';
+      h += imageHtml(it);
+      h += '<div style="min-width:0;">';
       h += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + packText(it) + ")</span></div>";
       h += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • " + rateTitle + ": <b>₹" + pr + "</b></div>";
-      h += "</div>";
-      h += '<button type="button" data-i="' + i + '"' + dis + 'class="s-add" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;' + st + '">' + bt + "</button>";
+      h += "</div></div>";
+      h += '<button type="button" data-i="' + i + '"' + dis + 'class="s-add" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;' + st + '">' + bt + "</button>";
       h += "</div>";
     }
     box.innerHTML = h;
@@ -176,8 +233,11 @@
       if (!it) continue;
       var line = priceOf(it) * c.qty;
       sum += line;
-      h += '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f9fafb;">';
+      h += '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f9fafb;">';
+      h += '<div style="display:flex;align-items:center;gap:8px;min-width:0;">';
+      h += imageHtml(it);
       h += '<span style="font-weight:600;">' + it.name + " (" + packText(it) + ") × " + c.qty + "</span>";
+      h += "</div>";
       h += "<b>₹" + line + "</b></div>";
     }
     box.innerHTML = h;
@@ -339,11 +399,13 @@
         var wp = Number(it.wholesalePrice || rp);
         var lt = q <= LOW ? ' <span style="color:#dc2626;font-weight:700;">(Low)</span>' : "";
         h += '<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">';
-        h += "<div>";
+        h += '<div style="display:flex;align-items:center;gap:10px;min-width:0;">';
+        h += imageHtml(it);
+        h += '<div style="min-width:0;">';
         h += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + packText(it) + ")</span>" + lt + "</div>";
         h += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • Retail: ₹" + rp + " • Wholesale: ₹" + wp + "</div>";
-        h += "</div>";
-        h += '<div style="display:flex;gap:8px;">';
+        h += "</div></div>";
+        h += '<div style="display:flex;gap:8px;flex-shrink:0;">';
         h += '<button type="button" data-i="' + i + '" data-d="-1" class="q-st step-btn">-</button>';
         h += '<button type="button" data-i="' + i + '" data-d="1" class="q-st step-btn">+</button>';
         h += "</div></div>";
@@ -391,6 +453,17 @@
     if (isNaN(q) || q < 0) return;
     var r = Number(prompt("Retail price ₹:", Number(c.retailPrice || 50)));
     var w = Number(prompt("Wholesale price ₹:", Number(c.wholesalePrice || r)));
+    var currentImg = c.image || "";
+    var imgPrompt = prompt("Image URL (ya purani photo rakhne ke liye wahi rehne dein, hatane ke liye khaali chhod kar OK dabayein):", currentImg.indexOf("data:image") === 0 ? "[Uploaded Photo]" : currentImg);
+    var nextImg = currentImg;
+    if (imgPrompt !== null) {
+      var trimmed = imgPrompt.trim();
+      if (!trimmed) {
+        nextImg = "";
+      } else if (trimmed !== "[Uploaded Photo]") {
+        nextImg = trimmed;
+      }
+    }
 
     items[idx] = {
       name: n.trim(),
@@ -398,10 +471,13 @@
       unit: u.trim() || "pcs",
       qty: q,
       retailPrice: isNaN(r) ? 50 : r,
-      wholesalePrice: isNaN(w) ? 50 : w
+      wholesalePrice: isNaN(w) ? 50 : w,
+      image: nextImg
     };
     saveI();
     renderStock();
+    renderHome();
+    renderCart();
   }
 
   function delItem(idx) {
@@ -464,52 +540,4 @@
   function checkPin() {
     if (document.getElementById("pinInput").value.trim() === PIN) {
       document.getElementById("pinBox").classList.add("hidden");
-      document.getElementById("stockPanel").classList.remove("hidden");
-      renderStock();
-    } else {
-      alert("PIN galat hai.");
-    }
-  }
-
-  function addNewItem() {
-    var nEl = document.getElementById("itemNameInput");
-    var pEl = document.getElementById("packSizeInput");
-    var uEl = document.getElementById("unitSelect");
-    var qEl = document.getElementById("itemQtyInput");
-    var rEl = document.getElementById("retailPriceInput");
-    var wEl = document.getElementById("wholesalePriceInput");
-
-    var nm = nEl.value.trim();
-    var pk = Number(pEl.value) || 1;
-    var un = uEl.value || "kg";
-    var qt = Number(qEl.value);
-    var rp = Number(rEl.value) || 50;
-    var wp = Number(wEl.value) || rp;
-
-    if (!nm || isNaN(qt) || qt < 0) {
-      alert("Item ka naam aur sahi Stock Qty daalein.");
-      return;
-    }
-
-    items.unshift({ name: nm, packSize: pk, unit: un, qty: qt, retailPrice: rp, wholesalePrice: wp });
-    saveI();
-    nEl.value = ""; pEl.value = ""; qEl.value = ""; rEl.value = ""; wEl.value = "";
-    renderStock();
-  }
-
-  document.getElementById("loginToggleBtn").addEventListener("click", showPin);
-  document.getElementById("pinCancelBtn").addEventListener("click", showHome);
-  document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
-  document.getElementById("lockBtn").addEventListener("click", showHome);
-  document.getElementById("saveItemBtn").addEventListener("click", addNewItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { changeMode("Retail"); });
-  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { changeMode("Wholesale"); });
-  document.getElementById("upiPayBtn").addEventListener("click", function () { payUpi(cartSum()); });
-  document.getElementById("placeOrderBtn").addEventListener("click", makeOrder);
-  document.getElementById("exportJsonBtn").addEventListener("click", expJson);
-  document.getElementById("importJsonInput").addEventListener("change", impJson);
-
-  setUpiText();
-  renderHome();
-  renderCart();
-})();
+ 
