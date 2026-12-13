@@ -2,12 +2,15 @@
   var PIN = "1234";
   var LOW_STOCK_THRESHOLD = 3;
   var STORE_WA = "916307610678";
+  var UPI_ID = "saurabhgrocerystore@upi";
+  var PAYEE_NAME = "SAURABH GROCERY STORE";
 
   var items = [];
   var orders = [];
   var cart = [];
   var mode = "Retail";
   var lastWaMsg = "";
+  var lastOrderAmount = 0;
 
   try {
     var rawItems = localStorage.getItem("sgs_step1_items");
@@ -33,6 +36,35 @@
     try {
       localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
     } catch (e) {}
+  }
+
+  function initUpiLabel() {
+    var el = document.getElementById("upiIdDisplay");
+    if (el) el.textContent = UPI_ID;
+  }
+
+  function getCurrentCartTotal() {
+    var sum = 0;
+    for (var i = 0; i < cart.length; i++) {
+      var it = items[cart[i].idx];
+      if (!it) continue;
+      sum += itemRate(it) * cart[i].qty;
+    }
+    return sum;
+  }
+
+  function launchUpi(amount) {
+    var amt = Number(amount || 0);
+    if (!amt || amt <= 0) {
+      alert("Pehle cart mein item add karein ya order place karein.");
+      return;
+    }
+    var uri =
+      "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+      "&pn=" + encodeURIComponent(PAYEE_NAME) +
+      "&am=" + encodeURIComponent(amt.toFixed(2)) +
+      "&cu=INR";
+    window.location.href = uri;
   }
 
   function unitLabel(it) {
@@ -142,11 +174,13 @@
   function drawCart() {
     var box = document.getElementById("cartBox");
     var totEl = document.getElementById("totalAmountText");
+    var upiBtn = document.getElementById("upiPayBtn");
     if (!box) return;
 
     if (!cart.length) {
       box.innerHTML = '<p style="margin:0;color:#6b7280;">Cart khaali hai. Upar se item add karein.</p>';
       if (totEl) totEl.textContent = "₹0";
+      if (upiBtn) upiBtn.textContent = "Pay via UPI App";
       return;
     }
 
@@ -164,6 +198,7 @@
     }
     box.innerHTML = out;
     if (totEl) totEl.textContent = "₹" + total;
+    if (upiBtn) upiBtn.textContent = "Pay ₹" + total + " via UPI App";
   }
 
   function openWhatsApp() {
@@ -198,6 +233,7 @@
       lines.push(it.name + " (" + unitLabel(it) + ") ×" + c.qty);
     }
 
+    lastOrderAmount = total;
     var nowStr = new Date().toLocaleString();
     var ord = {
       id: Date.now(),
@@ -219,6 +255,7 @@
       "Phone: " + phone + "\n" +
       "Items: " + lines.join(", ") + "\n" +
       "Total: ₹" + total + "\n" +
+      "UPI ID: " + UPI_ID + "\n" +
       "Time: " + nowStr;
 
     persistItems();
@@ -231,7 +268,10 @@
       msgBox.classList.remove("hidden");
       msgBox.innerHTML =
         "<div><b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + ").</div>" +
-        '<button type="button" id="waBtn" style="margin-top:10px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
+        '<button type="button" id="confUpiBtn" style="margin-top:10px;width:100%;background:#0284c7;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Pay ₹' + total + " via UPI</button>" +
+        '<button type="button" id="waBtn" style="margin-top:8px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
+      var uBtn = document.getElementById("confUpiBtn");
+      if (uBtn) uBtn.addEventListener("click", function () { launchUpi(lastOrderAmount); });
       var b = document.getElementById("waBtn");
       if (b) b.addEventListener("click", openWhatsApp);
     }
@@ -530,12 +570,4 @@
   document.getElementById("pinSubmitBtn").addEventListener("click", verifyPin);
   document.getElementById("lockBtn").addEventListener("click", openHome);
   document.getElementById("saveItemBtn").addEventListener("click", saveNewItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { switchMode("Retail"); });
-  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { switchMode("Wholesale"); });
-  document.getElementById("placeOrderBtn").addEventListener("click", submitOrder);
-  document.getElementById("exportJsonBtn").addEventListener("click", doExport);
-  document.getElementById("importJsonInput").addEventListener("change", doImport);
-
-  drawShop();
-  drawCart();
-})();
+  document.getElementById("retailMode
