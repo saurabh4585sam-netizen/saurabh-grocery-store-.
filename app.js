@@ -2,7 +2,7 @@
   var PIN = "1234";
   var LOW = 3;
   var WA_NUM = "916307610678";
-  var UPI_ID = "saurabhgrocerystore@upi";
+  var UPI_ID = "6307610678@okbizaxis";
   var PAYEE = "SAURABH GROCERY STORE";
 
   var items = [];
