@@ -28,13 +28,17 @@
   }
 
   function saveI() {
-    try { localStorage.setItem("sgs_step1_items", JSON.stringify(items)); } catch (e) {
+    try {
+      localStorage.setItem("sgs_step1_items", JSON.stringify(items));
+    } catch (e) {
       alert("Storage limit full ho gayi hai. Chhoti photo ya image URL use karein.");
     }
   }
 
   function saveO() {
-    try { localStorage.setItem("sgs_step3_orders", JSON.stringify(orders)); } catch (e) {}
+    try {
+      localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
+    } catch (e) {}
   }
 
   function packText(it) {
@@ -47,12 +51,34 @@
     return mode === "Wholesale" ? w : r;
   }
 
+  function escAttr(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function imageHtml(it) {
     var src = it && it.image ? String(it.image).trim() : "";
     if (!src) {
-      return '<div class="item-thumb-placeholder">No<br/>Photo</div>';
+      return '<div class="item-thumb-placeholder">No<br>Photo</div>';
     }
-    return '<img src="' + src.replace(/"/g, "&quot;") + '" alt="' + String(it.name || "Item").replace(/"/g, "&quot;") + '" class="item-thumb" onerror="this.outerHTML=\'<div class=item-thumb-placeholder>No<br/>Photo</div>\'" />';
+    return '<img src="' + escAttr(src) + '" alt="' + escAttr(it.name || "Item") + '" class="item-thumb s-img-fallback">';
+  }
+
+  function bindImageFallbacks() {
+    var imgs = document.querySelectorAll(".s-img-fallback");
+    for (var i = 0; i < imgs.length; i++) {
+      imgs[i].addEventListener("error", function () {
+        var ph = document.createElement("div");
+        ph.className = "item-thumb-placeholder";
+        ph.innerHTML = "No<br>Photo";
+        if (this.parentNode) {
+          this.parentNode.replaceChild(ph, this);
+        }
+      });
+    }
   }
 
   function updateDraftPreview() {
@@ -88,8 +114,7 @@
         canvas.height = h;
         var ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
-        var dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-        callback(dataUrl);
+        callback(canvas.toDataURL("image/jpeg", 0.72));
       };
       img.onerror = function () {
         callback("");
@@ -140,12 +165,12 @@
     var wb = document.getElementById("wholesaleModeBtn");
     var nt = document.getElementById("modeNote");
     if (mode === "Retail") {
-      rb.className = "mode-btn mode-active";
-      wb.className = "mode-btn mode-inactive";
+      if (rb) rb.className = "mode-btn mode-active";
+      if (wb) wb.className = "mode-btn mode-inactive";
       if (nt) nt.textContent = "Retail Mode: Ghar baithe order karein ya store pickup chunein.";
     } else {
-      wb.className = "mode-btn mode-active";
-      rb.className = "mode-btn mode-inactive";
+      if (wb) wb.className = "mode-btn mode-active";
+      if (rb) rb.className = "mode-btn mode-inactive";
       if (nt) nt.textContent = "Wholesale Mode: Bulk/retailer rate ke saath order karein.";
     }
     renderHome();
@@ -176,13 +201,14 @@
       h += '<div style="display:flex;align-items:center;gap:10px;min-width:0;">';
       h += imageHtml(it);
       h += '<div style="min-width:0;">';
-      h += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + packText(it) + ")</span></div>";
+      h += '<div style="font-weight:700;font-size:14px;">' + escAttr(it.name) + ' <span style="color:#d97706;">(' + escAttr(packText(it)) + ")</span></div>";
       h += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • " + rateTitle + ": <b>₹" + pr + "</b></div>";
       h += "</div></div>";
       h += '<button type="button" data-i="' + i + '"' + dis + 'class="s-add" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;' + st + '">' + bt + "</button>";
       h += "</div>";
     }
     box.innerHTML = h;
+    bindImageFallbacks();
 
     var bs = document.querySelectorAll(".s-add");
     for (var j = 0; j < bs.length; j++) {
@@ -236,11 +262,12 @@
       h += '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f9fafb;">';
       h += '<div style="display:flex;align-items:center;gap:8px;min-width:0;">';
       h += imageHtml(it);
-      h += '<span style="font-weight:600;">' + it.name + " (" + packText(it) + ") × " + c.qty + "</span>";
+      h += '<span style="font-weight:600;">' + escAttr(it.name) + " (" + escAttr(packText(it)) + ") × " + c.qty + "</span>";
       h += "</div>";
       h += "<b>₹" + line + "</b></div>";
     }
     box.innerHTML = h;
+    bindImageFallbacks();
     if (tot) tot.textContent = "₹" + sum;
     if (ub) ub.textContent = "Pay ₹" + sum + " via UPI App";
   }
@@ -302,7 +329,7 @@
     if (mb) {
       mb.classList.remove("hidden");
       mb.innerHTML =
-        "<div><b>Order Confirm!</b> (" + mode + " • " + tp + ") — Total: <b>₹" + sum + "</b> for " + nm + " (" + ph + ").</div>" +
+        "<div><b>Order Confirm!</b> (" + mode + " • " + tp + ") — Total: <b>₹" + sum + "</b> for " + escAttr(nm) + " (" + escAttr(ph) + ").</div>" +
         '<button type="button" id="mUpi" style="margin-top:10px;width:100%;background:#0284c7;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Pay ₹' + sum + " via UPI</button>" +
         '<button type="button" id="mWa" style="margin-top:8px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
       var u1 = document.getElementById("mUpi");
@@ -330,7 +357,7 @@
     var h = "";
     for (var j = 0; j < low.length; j++) {
       var tag = low[j].q === 0 ? "OUT OF STOCK" : "LOW STOCK";
-      h += '<div style="color:#991b1b;margin-top:3px;">• <b>' + low[j].it.name + " (" + packText(low[j].it) + ")</b> — <b>" + low[j].q + "</b> left [" + tag + "]</div>";
+      h += '<div style="color:#991b1b;margin-top:3px;">• <b>' + escAttr(low[j].it.name) + " (" + escAttr(packText(low[j].it)) + ")</b> — <b>" + low[j].q + "</b> left [" + tag + "]</div>";
     }
     box.innerHTML = h;
   }
@@ -360,13 +387,13 @@
       h += '<div class="item-card" style="background:#f9fafb;font-size:12px;">';
       h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">';
       h += "<div>";
-      h += '<div style="font-weight:700;font-size:13px;">' + o.name + " (" + o.phone + ")</div>";
-      h += '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + "</div>";
-      h += '<div style="color:#374151;margin-top:3px;">' + o.itemsSummary + "</div>";
-      h += '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + o.time + "</div>";
+      h += '<div style="font-weight:700;font-size:13px;">' + escAttr(o.name) + " (" + escAttr(o.phone) + ")</div>";
+      h += '<div style="color:#4b5563;margin-top:2px;">' + escAttr(o.mode) + " • " + escAttr(o.type) + "</div>";
+      h += '<div style="color:#374151;margin-top:3px;">' + escAttr(o.itemsSummary) + "</div>";
+      h += '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + escAttr(o.time) + "</div>";
       h += "</div>";
       h += '<div style="text-align:right;"><div style="font-weight:800;color:#059669;font-size:13px;">₹' + o.total + "</div>";
-      h += '<span style="display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:700;' + bg + '">' + st + "</span></div></div>";
+      h += '<span style="display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:700;' + bg + '">' + escAttr(st) + "</span></div></div>";
       h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;">';
       h += '<button type="button" data-o="' + i + '" data-s="Packed" class="o-st btn-edit">Packed</button>';
       h += '<button type="button" data-o="' + i + '" data-s="Completed" class="o-st btn-edit">Completed</button>';
@@ -402,7 +429,7 @@
         h += '<div style="display:flex;align-items:center;gap:10px;min-width:0;">';
         h += imageHtml(it);
         h += '<div style="min-width:0;">';
-        h += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + packText(it) + ")</span>" + lt + "</div>";
+        h += '<div style="font-weight:700;font-size:14px;">' + escAttr(it.name) + ' <span style="color:#d97706;">(' + escAttr(packText(it)) + ")</span>" + lt + "</div>";
         h += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • Retail: ₹" + rp + " • Wholesale: ₹" + wp + "</div>";
         h += "</div></div>";
         h += '<div style="display:flex;gap:8px;flex-shrink:0;">';
@@ -415,6 +442,7 @@
         h += "</div></div>";
       }
       el.innerHTML = h;
+      bindImageFallbacks();
 
       var qb = document.querySelectorAll(".q-st");
       for (var j = 0; j < qb.length; j++) {
@@ -454,7 +482,10 @@
     var r = Number(prompt("Retail price ₹:", Number(c.retailPrice || 50)));
     var w = Number(prompt("Wholesale price ₹:", Number(c.wholesalePrice || r)));
     var currentImg = c.image || "";
-    var imgPrompt = prompt("Image URL (ya purani photo rakhne ke liye wahi rehne dein, hatane ke liye khaali chhod kar OK dabayein):", currentImg.indexOf("data:image") === 0 ? "[Uploaded Photo]" : currentImg);
+    var imgPrompt = prompt(
+      "Image URL (purani photo rakhne ke liye wahi rehne dein, hatane ke liye khaali chhod kar OK dabayein):",
+      currentImg.indexOf("data:image") === 0 ? "[Uploaded Photo]" : currentImg
+    );
     var nextImg = currentImg;
     if (imgPrompt !== null) {
       var trimmed = imgPrompt.trim();
@@ -520,24 +551,4 @@
 
   function showPin() {
     document.getElementById("homeBox").classList.add("hidden");
-    document.getElementById("buyerModeBar").classList.add("hidden");
-    document.getElementById("stockPanel").classList.add("hidden");
-    document.getElementById("pinBox").classList.remove("hidden");
-    var inp = document.getElementById("pinInput");
-    inp.value = "";
-    inp.focus();
-  }
-
-  function showHome() {
-    document.getElementById("pinBox").classList.add("hidden");
-    document.getElementById("stockPanel").classList.add("hidden");
-    document.getElementById("homeBox").classList.remove("hidden");
-    document.getElementById("buyerModeBar").classList.remove("hidden");
-    renderHome();
-    renderCart();
-  }
-
-  function checkPin() {
-    if (document.getElementById("pinInput").value.trim() === PIN) {
-      document.getElementById("pinBox").classList.add("hidden");
- 
+    do
