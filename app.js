@@ -1,61 +1,61 @@
 (function () {
   var PIN = "1234";
   var LOW_STOCK_THRESHOLD = 3;
-  var STORE_WHATSAPP_NUMBER = "916307610678";
+  var STORE_WA = "916307610678";
 
   var items = [];
   var orders = [];
   var cart = [];
   var mode = "Retail";
-  var lastWhatsAppText = "";
+  var lastWaMsg = "";
 
   try {
-    var sItems = localStorage.getItem("sgs_step1_items");
-    if (sItems) items = JSON.parse(sItems) || [];
+    var rawItems = localStorage.getItem("sgs_step1_items");
+    if (rawItems) items = JSON.parse(rawItems) || [];
   } catch (e) {
     items = [];
   }
 
   try {
-    var sOrders = localStorage.getItem("sgs_step3_orders");
-    if (sOrders) orders = JSON.parse(sOrders) || [];
+    var rawOrders = localStorage.getItem("sgs_step3_orders");
+    if (rawOrders) orders = JSON.parse(rawOrders) || [];
   } catch (e) {
     orders = [];
   }
 
-  function saveItems() {
+  function persistItems() {
     try {
       localStorage.setItem("sgs_step1_items", JSON.stringify(items));
     } catch (e) {}
   }
 
-  function saveOrders() {
+  function persistOrders() {
     try {
       localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
     } catch (e) {}
   }
 
-  function formatMeasurement(item) {
-    var packVal = item.packSize ? item.packSize : 1;
-    var unitVal = item.unit ? item.unit : "pcs";
-    return packVal + " " + unitVal;
+  function unitLabel(it) {
+    var p = it.packSize ? it.packSize : 1;
+    var u = it.unit ? it.unit : "pcs";
+    return p + " " + u;
   }
 
-  function getRate(item) {
-    var r = Number(item.retailPrice || 50);
-    var w = Number(item.wholesalePrice || r);
+  function itemRate(it) {
+    var r = Number(it.retailPrice || 50);
+    var w = Number(it.wholesalePrice || r);
     return mode === "Wholesale" ? w : r;
   }
 
-  function updateCounter() {
-    var el = document.getElementById("itemCounter");
-    if (el) {
-      el.textContent = "Saved Stock Items: " + items.length + " • Total Orders: " + orders.length;
+  function refreshCounts() {
+    var cEl = document.getElementById("itemCounter");
+    if (cEl) {
+      cEl.textContent = "Saved Stock Items: " + items.length + " • Total Orders: " + orders.length;
     }
   }
 
-  function setMode(newMode) {
-    mode = newMode;
+  function switchMode(nextMode) {
+    mode = nextMode;
     cart = [];
     var rBtn = document.getElementById("retailModeBtn");
     var wBtn = document.getElementById("wholesaleModeBtn");
@@ -71,12 +71,12 @@
       if (note) note.textContent = "Wholesale Mode: Bulk/retailer rate ke saath order karein.";
     }
 
-    renderShopItems();
-    renderCart();
+    drawShop();
+    drawCart();
   }
 
-  function renderShopItems() {
-    updateCounter();
+  function drawShop() {
+    refreshCounts();
     var box = document.getElementById("shopItemsList");
     if (!box) return;
 
@@ -85,121 +85,94 @@
       return;
     }
 
-    var rateLabel = mode === "Wholesale" ? "Wholesale Rate" : "Retail Rate";
-    var html = "";
+    var lbl = mode === "Wholesale" ? "Wholesale Rate" : "Retail Rate";
+    var out = "";
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      var qtyNum = Number(it.qty || 0);
-      var rate = getRate(it);
-      var measureText = formatMeasurement(it);
+      var q = Number(it.qty || 0);
+      var rt = itemRate(it);
+      var dis = q <= 0 ? " disabled " : " ";
+      var bg = q <= 0 ? "background:#fee2e2;color:#dc2626;" : "background:#111827;color:#ffffff;";
+      var bText = q <= 0 ? "Out" : "Add ₹" + rt;
 
-      html +=
-        '<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
-          "<div>" +
-            '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + measureText + ")</span></div>" +
-            '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + qtyNum + "</b> • " + rateLabel + ": <b>₹" + rate + "</b></div>" +
-          "</div>" +
-          '<button type="button" data-shop-idx="' + i + '"' +
-            (qtyNum <= 0 ? " disabled " : " ") +
-            'class="add-shop-btn" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;' +
-            (qtyNum <= 0 ? "background:#fee2e2;color:#dc2626;" : "background:#111827;color:#ffffff;") + '">' +
-            (qtyNum <= 0 ? "Out" : "Add ₹" + rate) +
-          "</button>" +
-        "</div>";
+      out += '<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">';
+      out += "<div>";
+      out += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + unitLabel(it) + ")</span></div>";
+      out += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • " + lbl + ": <b>₹" + rt + "</b></div>";
+      out += "</div>";
+      out += '<button type="button" data-sidx="' + i + '"' + dis + 'class="add-item-btn" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;' + bg + '">' + bText + "</button>";
+      out += "</div>";
     }
-    box.innerHTML = html;
+    box.innerHTML = out;
 
-    var addBtns = document.querySelectorAll(".add-shop-btn");
-    for (var j = 0; j < addBtns.length; j++) {
-      addBtns[j].addEventListener("click", function () {
-        addToCart(Number(this.getAttribute("data-shop-idx")));
+    var btns = document.querySelectorAll(".add-item-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function () {
+        addCartItem(Number(this.getAttribute("data-sidx")));
       });
     }
   }
 
-  function addToCart(idx) {
+  function addCartItem(idx) {
     var it = items[idx];
     if (!it || Number(it.qty || 0) <= 0) return;
 
-    var found = -1;
+    var pos = -1;
     for (var i = 0; i < cart.length; i++) {
-      if (cart[i].itemIndex === idx) {
-        found = i;
+      if (cart[i].idx === idx) {
+        pos = i;
         break;
       }
     }
 
-    var nextQty = (found !== -1 ? cart[found].qty : 0) + 1;
-    if (nextQty > Number(it.qty || 0)) {
+    var nextQ = (pos !== -1 ? cart[pos].qty : 0) + 1;
+    if (nextQ > Number(it.qty || 0)) {
       alert("Available stock se zyada quantity nahi le sakte.");
       return;
     }
 
-    if (found !== -1) {
-      cart[found].qty = nextQty;
+    if (pos !== -1) {
+      cart[pos].qty = nextQ;
     } else {
-      cart.push({ itemIndex: idx, qty: 1 });
+      cart.push({ idx: idx, qty: 1 });
     }
-    renderCart();
+    drawCart();
   }
 
-  function renderCart() {
+  function drawCart() {
     var box = document.getElementById("cartBox");
-    var totalEl = document.getElementById("totalAmountText");
+    var totEl = document.getElementById("totalAmountText");
     if (!box) return;
 
     if (!cart.length) {
       box.innerHTML = '<p style="margin:0;color:#6b7280;">Cart khaali hai. Upar se item add karein.</p>';
-      if (totalEl) totalEl.textContent = "₹0";
+      if (totEl) totEl.textContent = "₹0";
       return;
     }
 
     var total = 0;
-    var html = "";
+    var out = "";
     for (var i = 0; i < cart.length; i++) {
       var c = cart[i];
-      var it = items[c.itemIndex];
+      var it = items[c.idx];
       if (!it) continue;
-      var rate = getRate(it);
-      var line = rate * c.qty;
+      var line = itemRate(it) * c.qty;
       total += line;
-
-      html +=
-        '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f9fafb;">' +
-          '<span style="font-weight:600;">' + it.name + " (" + formatMeasurement(it) + ") × " + c.qty + "</span>" +
-          "<b>₹" + line + "</b>" +
-        "</div>";
+      out += '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f9fafb;">';
+      out += '<span style="font-weight:600;">' + it.name + " (" + unitLabel(it) + ") × " + c.qty + "</span>";
+      out += "<b>₹" + line + "</b></div>";
     }
-    box.innerHTML = html;
-    if (totalEl) totalEl.textContent = "₹" + total;
+    box.innerHTML = out;
+    if (totEl) totEl.textContent = "₹" + total;
   }
 
-  function buildWhatsAppMessage(orderObj) {
-    return (
-      "*SAURABH GROCERY STORE — NEW ORDER*\n" +
-      "Mode: " + orderObj.mode + " (" + orderObj.type + ")\n" +
-      "Customer / Shop: " + orderObj.name + "\n" +
-      "Phone: " + orderObj.phone + "\n" +
-      "Items: " + orderObj.itemsSummary + "\n" +
-      "Total Amount: ₹" + orderObj.total + "\n" +
-      "Time: " + orderObj.time
-    );
-  }
-
-  function shareOrderOnWhatsApp() {
-    if (!lastWhatsAppText) {
-      alert("Pehle order place karein, uske baad WhatsApp par share karein.");
-      return;
-    }
-    var cleanNum = String(STORE_WHATSAPP_NUMBER || "").replace(/\D/g, "");
-    var encoded = encodeURIComponent(lastWhatsAppText);
-    var url = cleanNum
-      ? "https://wa.me/" + cleanNum + "?text=" + encoded
-      : "https://wa.me/?text=" + encoded;
+  function openWhatsApp() {
+    if (!lastWaMsg) return;
+    var url = "https://wa.me/" + STORE_WA + "?text=" + encodeURIComponent(lastWaMsg);
     window.open(url, "_blank");
   }
 
-  function placeOrder() {
+  function submitOrder() {
     var name = document.getElementById("custName").value.trim();
     var phone = document.getElementById("custPhone").value.trim();
     var type = document.getElementById("pickupOrDelivery").value;
@@ -215,35 +188,41 @@
     }
 
     var total = 0;
-    var summaryParts = [];
+    var lines = [];
     for (var i = 0; i < cart.length; i++) {
       var c = cart[i];
-      var it = items[c.itemIndex];
+      var it = items[c.idx];
       if (!it) continue;
-      var rate = getRate(it);
-      var line = rate * c.qty;
-      total += line;
+      total += itemRate(it) * c.qty;
       it.qty = Math.max(0, Number(it.qty || 0) - c.qty);
-      summaryParts.push(it.name + " (" + formatMeasurement(it) + ") ×" + c.qty);
+      lines.push(it.name + " (" + unitLabel(it) + ") ×" + c.qty);
     }
 
-    var newOrder = {
+    var nowStr = new Date().toLocaleString();
+    var ord = {
       id: Date.now(),
       mode: mode,
       type: type,
       name: name,
       phone: phone,
-      itemsSummary: summaryParts.join(", "),
+      itemsSummary: lines.join(", "),
       total: total,
       status: "Pending",
-      time: new Date().toLocaleString()
+      time: nowStr
     };
 
-    orders.unshift(newOrder);
-    lastWhatsAppText = buildWhatsAppMessage(newOrder);
+    orders.unshift(ord);
+    lastWaMsg =
+      "*SAURABH GROCERY STORE - ORDER*\n" +
+      "Mode: " + mode + " (" + type + ")\n" +
+      "Name: " + name + "\n" +
+      "Phone: " + phone + "\n" +
+      "Items: " + lines.join(", ") + "\n" +
+      "Total: ₹" + total + "\n" +
+      "Time: " + nowStr;
 
-    saveItems();
-    saveOrders();
+    persistItems();
+    persistOrders();
     cart = [];
     document.getElementById("custName").value = "";
     document.getElementById("custPhone").value = "";
@@ -251,54 +230,49 @@
     if (msgBox) {
       msgBox.classList.remove("hidden");
       msgBox.innerHTML =
-        "<div><b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + "). Stock update ho gaya hai.</div>" +
-        '<button type="button" id="waShareBtn" style="margin-top:10px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
-
-      var waBtn = document.getElementById("waShareBtn");
-      if (waBtn) {
-        waBtn.addEventListener("click", shareOrderOnWhatsApp);
-      }
+        "<div><b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + ").</div>" +
+        '<button type="button" id="waBtn" style="margin-top:10px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
+      var b = document.getElementById("waBtn");
+      if (b) b.addEventListener("click", openWhatsApp);
     }
 
-    renderShopItems();
-    renderCart();
+    drawShop();
+    drawCart();
   }
 
-  function renderLowStockAlert() {
+  function drawLowAlert() {
     var box = document.getElementById("lowStockBox");
     if (!box) return;
 
-    var lowList = [];
+    var low = [];
     for (var i = 0; i < items.length; i++) {
       var q = Number(items[i].qty || 0);
       if (q <= LOW_STOCK_THRESHOLD) {
-        lowList.push({ item: items[i], qty: q });
+        low.push({ it: items[i], q: q });
       }
     }
 
-    if (!lowList.length) {
+    if (!low.length) {
       box.innerHTML = '<div style="color:#065f46;font-weight:600;">Sabhi items ka stock safe hai (3 se zyada).</div>';
       return;
     }
 
-    var html = "";
-    for (var j = 0; j < lowList.length; j++) {
-      var entry = lowList[j];
-      var tag = entry.qty === 0 ? "OUT OF STOCK" : "LOW STOCK";
-      html +=
-        '<div style="color:#991b1b;margin-top:3px;">• <b>' + entry.item.name + " (" + formatMeasurement(entry.item) + ")</b> — <b>" + entry.qty + "</b> left [" + tag + "]</div>";
+    var out = "";
+    for (var j = 0; j < low.length; j++) {
+      var tag = low[j].q === 0 ? "OUT OF STOCK" : "LOW STOCK";
+      out += '<div style="color:#991b1b;margin-top:3px;">• <b>' + low[j].it.name + " (" + unitLabel(low[j].it) + ")</b> — <b>" + low[j].q + "</b> left [" + tag + "]</div>";
     }
-    box.innerHTML = html;
+    box.innerHTML = out;
   }
 
-  function updateOrderStatus(orderIdx, nextStatus) {
-    if (!orders[orderIdx]) return;
-    orders[orderIdx].status = nextStatus;
-    saveOrders();
-    renderOrdersList();
+  function setOrdStatus(idx, st) {
+    if (!orders[idx]) return;
+    orders[idx].status = st;
+    persistOrders();
+    drawOrders();
   }
 
-  function renderOrdersList() {
+  function drawOrders() {
     var box = document.getElementById("ordersListBox");
     if (!box) return;
 
@@ -307,166 +281,149 @@
       return;
     }
 
-    var html = "";
+    var out = "";
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
-      var currentStatus = o.status || "Pending";
-      var badgeStyle =
-        currentStatus === "Completed"
+      var st = o.status || "Pending";
+      var bg =
+        st === "Completed"
           ? "background:#dcfce7;color:#166534;"
-          : currentStatus === "Cancelled"
+          : st === "Cancelled"
           ? "background:#fee2e2;color:#991b1b;"
-          : currentStatus === "Packed"
+          : st === "Packed"
           ? "background:#fef3c7;color:#92400e;"
           : "background:#e5e7eb;color:#1f2937;";
 
-      html +=
-        '<div class="item-card" style="background:#f9fafb;font-size:12px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-            "<div>" +
-              '<div style="font-weight:700;font-size:13px;">' + o.name + " (" + o.phone + ")</div>" +
-              '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + "</div>" +
-              '<div style="color:#374151;margin-top:3px;">' + o.itemsSummary + "</div>" +
-              '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + o.time + "</div>" +
-            "</div>" +
-            '<div style="text-align:right;">' +
-              '<div style="font-weight:800;color:#059669;font-size:13px;">₹' + o.total + "</div>" +
-              '<span style="display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:700;' + badgeStyle + '">' + currentStatus + "</span>" +
-            "</div>" +
-          "</div>" +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;">' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Packed" class="ord-st-btn btn-edit">Packed</button>' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Completed" class="ord-st-btn btn-edit">Completed</button>' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Cancelled" class="ord-st-btn btn-delete">Cancel</button>' +
-          "</div>" +
-        "</div>";
+      out += '<div class="item-card" style="background:#f9fafb;font-size:12px;">';
+      out += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">';
+      out += "<div>";
+      out += '<div style="font-weight:700;font-size:13px;">' + o.name + " (" + o.phone + ")</div>";
+      out += '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + "</div>";
+      out += '<div style="color:#374151;margin-top:3px;">' + o.itemsSummary + "</div>";
+      out += '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + o.time + "</div>";
+      out += "</div>";
+      out += '<div style="text-align:right;">';
+      out += '<div style="font-weight:800;color:#059669;font-size:13px;">₹' + o.total + "</div>";
+      out += '<span style="display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:700;' + bg + '">' + st + "</span>";
+      out += "</div></div>";
+      out += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;">';
+      out += '<button type="button" data-oidx="' + i + '" data-st="Packed" class="ost-btn btn-edit">Packed</button>';
+      out += '<button type="button" data-oidx="' + i + '" data-st="Completed" class="ost-btn btn-edit">Completed</button>';
+      out += '<button type="button" data-oidx="' + i + '" data-st="Cancelled" class="ost-btn btn-delete">Cancel</button>';
+      out += "</div></div>";
     }
-    box.innerHTML = html;
+    box.innerHTML = out;
 
-    var stBtns = document.querySelectorAll(".ord-st-btn");
-    for (var k = 0; k < stBtns.length; k++) {
-      stBtns[k].addEventListener("click", function () {
-        updateOrderStatus(Number(this.getAttribute("data-ord-idx")), this.getAttribute("data-st"));
+    var sbtns = document.querySelectorAll(".ost-btn");
+    for (var k = 0; k < sbtns.length; k++) {
+      sbtns[k].addEventListener("click", function () {
+        setOrdStatus(Number(this.getAttribute("data-oidx")), this.getAttribute("data-st"));
       });
     }
   }
 
-  function renderStock() {
-    updateCounter();
-    renderLowStockAlert();
+  function drawStock() {
+    refreshCounts();
+    drawLowAlert();
     var listEl = document.getElementById("stockList");
     if (!listEl) return;
 
     if (!items.length) {
       listEl.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi item add nahi hai. Upar se add karein.</p>';
     } else {
-      var html = "";
+      var out = "";
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        var measureText = formatMeasurement(it);
-        var qtyNum = Number(it.qty || 0);
-        var rPrice = Number(it.retailPrice || 50);
-        var wPrice = Number(it.wholesalePrice || rPrice);
-        var lowTag = qtyNum <= LOW_STOCK_THRESHOLD ? ' <span style="color:#dc2626;font-weight:700;">(Low)</span>' : "";
+        var q = Number(it.qty || 0);
+        var rp = Number(it.retailPrice || 50);
+        var wp = Number(it.wholesalePrice || rp);
+        var lowTag = q <= LOW_STOCK_THRESHOLD ? ' <span style="color:#dc2626;font-weight:700;">(Low)</span>' : "";
 
-        html +=
-          '<div class="item-card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-              "<div>" +
-                '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + measureText + ")</span>" + lowTag + "</div>" +
-                '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + qtyNum + "</b> • Retail: ₹" + rPrice + " • Wholesale: ₹" + wPrice + "</div>" +
-              "</div>" +
-              '<div style="display:flex;gap:8px;">' +
-                '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn">-</button>' +
-                '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn">+</button>' +
-              "</div>" +
-            "</div>" +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f3f4f6;">' +
-              '<button type="button" data-edit-idx="' + i + '" class="edit-item-btn btn-edit">Edit</button>' +
-              '<button type="button" data-del-idx="' + i + '" class="del-item-btn btn-delete">Delete</button>' +
-            "</div>" +
-          "</div>";
+        out += '<div class="item-card">';
+        out += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">';
+        out += "<div>";
+        out += '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + unitLabel(it) + ")</span>" + lowTag + "</div>";
+        out += '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + q + "</b> • Retail: ₹" + rp + " • Wholesale: ₹" + wp + "</div>";
+        out += "</div>";
+        out += '<div style="display:flex;gap:8px;">';
+        out += '<button type="button" data-idx="' + i + '" data-d="-1" class="qstep-btn step-btn">-</button>';
+        out += '<button type="button" data-idx="' + i + '" data-d="1" class="qstep-btn step-btn">+</button>';
+        out += "</div></div>";
+        out += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f3f4f6;">';
+        out += '<button type="button" data-eidx="' + i + '" class="edit-btn btn-edit">Edit</button>';
+        out += '<button type="button" data-didx="' + i + '" class="del-btn btn-delete">Delete</button>';
+        out += "</div></div>";
       }
-      listEl.innerHTML = html;
+      listEl.innerHTML = out;
 
-      var btns = document.querySelectorAll(".step-btn");
-      for (var j = 0; j < btns.length; j++) {
-        btns[j].addEventListener("click", function () {
+      var qbtns = document.querySelectorAll(".qstep-btn");
+      for (var j = 0; j < qbtns.length; j++) {
+        qbtns[j].addEventListener("click", function () {
           var idx = Number(this.getAttribute("data-idx"));
           var d = Number(this.getAttribute("data-d"));
           if (items[idx]) {
             items[idx].qty = Math.max(0, Number(items[idx].qty || 0) + d);
-            saveItems();
-            renderStock();
+            persistItems();
+            drawStock();
           }
         });
       }
 
-      var editBtns = document.querySelectorAll(".edit-item-btn");
-      for (var k = 0; k < editBtns.length; k++) {
-        editBtns[k].addEventListener("click", function () {
-          editItem(Number(this.getAttribute("data-edit-idx")));
+      var ebtns = document.querySelectorAll(".edit-btn");
+      for (var k = 0; k < ebtns.length; k++) {
+        ebtns[k].addEventListener("click", function () {
+          editOne(Number(this.getAttribute("data-eidx")));
         });
       }
 
-      var delBtns = document.querySelectorAll(".del-item-btn");
-      for (var m = 0; m < delBtns.length; m++) {
-        delBtns[m].addEventListener("click", function () {
-          deleteItem(Number(this.getAttribute("data-del-idx")));
+      var dbtns = document.querySelectorAll(".del-btn");
+      for (var m = 0; m < dbtns.length; m++) {
+        dbtns[m].addEventListener("click", function () {
+          delOne(Number(this.getAttribute("data-didx")));
         });
       }
     }
 
-    renderOrdersList();
+    drawOrders();
   }
 
-  function editItem(idx) {
-    var current = items[idx];
-    if (!current) return;
-
-    var newName = prompt("Item ka naam:", current.name);
-    if (newName === null || !newName.trim()) return;
-
-    var newPack = Number(prompt("Pack size:", current.packSize || 1));
-    if (isNaN(newPack) || newPack <= 0) return;
-
-    var newUnit = prompt("Unit (kg, g, L, mL, pcs, pack, crate, dozen):", current.unit || "pcs");
-    if (newUnit === null) return;
-
-    var newQty = Number(prompt("Stock quantity:", Number(current.qty || 0)));
-    if (isNaN(newQty) || newQty < 0) return;
-
-    var newRetail = Number(prompt("Retail price ₹:", Number(current.retailPrice || 50)));
-    var newWholesale = Number(prompt("Wholesale price ₹:", Number(current.wholesalePrice || newRetail)));
+  function editOne(idx) {
+    var cur = items[idx];
+    if (!cur) return;
+    var n = prompt("Item ka naam:", cur.name);
+    if (n === null || !n.trim()) return;
+    var p = Number(prompt("Pack size:", cur.packSize || 1));
+    if (isNaN(p) || p <= 0) return;
+    var u = prompt("Unit (kg, g, L, mL, pcs, pack, crate, dozen):", cur.unit || "pcs");
+    if (u === null) return;
+    var q = Number(prompt("Stock quantity:", Number(cur.qty || 0)));
+    if (isNaN(q) || q < 0) return;
+    var r = Number(prompt("Retail price ₹:", Number(cur.retailPrice || 50)));
+    var w = Number(prompt("Wholesale price ₹:", Number(cur.wholesalePrice || r)));
 
     items[idx] = {
-      name: newName.trim(),
-      packSize: newPack,
-      unit: newUnit.trim() || "pcs",
-      qty: newQty,
-      retailPrice: isNaN(newRetail) ? 50 : newRetail,
-      wholesalePrice: isNaN(newWholesale) ? 50 : newWholesale
+      name: n.trim(),
+      packSize: p,
+      unit: u.trim() || "pcs",
+      qty: q,
+      retailPrice: isNaN(r) ? 50 : r,
+      wholesalePrice: isNaN(w) ? 50 : w
     };
-    saveItems();
-    renderStock();
+    persistItems();
+    drawStock();
   }
 
-  function deleteItem(idx) {
-    var target = items[idx];
-    if (!target) return;
-    if (!confirm('Kya aap "' + target.name + '" ko delete karna chahte hain?')) return;
+  function delOne(idx) {
+    var t = items[idx];
+    if (!t) return;
+    if (!confirm('Kya aap "' + t.name + '" ko delete karna chahte hain?')) return;
     items.splice(idx, 1);
-    saveItems();
-    renderStock();
+    persistItems();
+    drawStock();
   }
 
-  function exportBackup() {
-    var payload = {
-      items: items,
-      orders: orders,
-      exportedAt: new Date().toISOString()
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  function doExport() {
+    var blob = new Blob([JSON.stringify({ items: items, orders: orders, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -475,33 +432,33 @@
     URL.revokeObjectURL(url);
   }
 
-  function importBackup(event) {
-    var file = event.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
+  function doImport(ev) {
+    var f = ev.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
       try {
-        var parsed = JSON.parse(reader.result);
+        var parsed = JSON.parse(rd.result);
         if (parsed && parsed.items) {
           items = parsed.items;
-          saveItems();
+          persistItems();
         }
         if (parsed && parsed.orders) {
           orders = parsed.orders;
-          saveOrders();
+          persistOrders();
         }
-        renderStock();
-        renderShopItems();
-        renderCart();
+        drawStock();
+        drawShop();
+        drawCart();
         alert("Backup restore ho gaya!");
       } catch (e) {
         alert("Invalid JSON backup file.");
       }
     };
-    reader.readAsText(file);
+    rd.readAsText(f);
   }
 
-  function showPinBox() {
+  function openPin() {
     document.getElementById("homeBox").classList.add("hidden");
     document.getElementById("buyerModeBar").classList.add("hidden");
     document.getElementById("stockPanel").classList.add("hidden");
@@ -511,38 +468,37 @@
     inp.focus();
   }
 
-  function showHomeBox() {
+  function openHome() {
     document.getElementById("pinBox").classList.add("hidden");
     document.getElementById("stockPanel").classList.add("hidden");
     document.getElementById("homeBox").classList.remove("hidden");
     document.getElementById("buyerModeBar").classList.remove("hidden");
-    renderShopItems();
-    renderCart();
+    drawShop();
+    drawCart();
   }
 
-  function checkPin() {
-    var val = document.getElementById("pinInput").value.trim();
-    if (val === PIN) {
+  function verifyPin() {
+    if (document.getElementById("pinInput").value.trim() === PIN) {
       document.getElementById("pinBox").classList.add("hidden");
       document.getElementById("stockPanel").classList.remove("hidden");
-      renderStock();
+      drawStock();
     } else {
       alert("PIN galat hai. 1234 daalein.");
     }
   }
 
-  function addItem() {
-    var nameEl = document.getElementById("itemNameInput");
-    var packEl = document.getElementById("packSizeInput");
-    var unitEl = document.getElementById("unitSelect");
-    var qtyEl = document.getElementById("itemQtyInput");
+  function saveNewItem() {
+    var nEl = document.getElementById("itemNameInput");
+    var pEl = document.getElementById("packSizeInput");
+    var uEl = document.getElementById("unitSelect");
+    var qEl = document.getElementById("itemQtyInput");
     var rEl = document.getElementById("retailPriceInput");
     var wEl = document.getElementById("wholesalePriceInput");
 
-    var name = nameEl.value.trim();
-    var packSize = Number(packEl.value) || 1;
-    var unit = unitEl.value || "kg";
-    var qty = Number(qtyEl.value);
+    var name = nEl.value.trim();
+    var packSize = Number(pEl.value) || 1;
+    var unit = uEl.value || "kg";
+    var qty = Number(qEl.value);
     var retailPrice = Number(rEl.value) || 50;
     var wholesalePrice = Number(wEl.value) || retailPrice;
 
@@ -559,17 +515,27 @@
       retailPrice: retailPrice,
       wholesalePrice: wholesalePrice
     });
-    saveItems();
+    persistItems();
 
-    nameEl.value = "";
-    packEl.value = "";
-    qtyEl.value = "";
+    nEl.value = "";
+    pEl.value = "";
+    qEl.value = "";
     rEl.value = "";
     wEl.value = "";
-    renderStock();
+    drawStock();
   }
 
-  document.getElementById("loginToggleBtn").addEventListener("click", showPinBox);
-  document.getElementById("pinCancelBtn").addEventListener("click", showHomeBox);
-  document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
-  document.getElementById(
+  document.getElementById("loginToggleBtn").addEventListener("click", openPin);
+  document.getElementById("pinCancelBtn").addEventListener("click", openHome);
+  document.getElementById("pinSubmitBtn").addEventListener("click", verifyPin);
+  document.getElementById("lockBtn").addEventListener("click", openHome);
+  document.getElementById("saveItemBtn").addEventListener("click", saveNewItem);
+  document.getElementById("retailModeBtn").addEventListener("click", function () { switchMode("Retail"); });
+  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { switchMode("Wholesale"); });
+  document.getElementById("placeOrderBtn").addEventListener("click", submitOrder);
+  document.getElementById("exportJsonBtn").addEventListener("click", doExport);
+  document.getElementById("importJsonInput").addEventListener("change", doImport);
+
+  drawShop();
+  drawCart();
+})();
