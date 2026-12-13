@@ -1,5 +1,5 @@
-var CACHE_NAME = "sgs-fresh-v1";
-var FILES_TO_CACHE = [
+var CACHE_NAME = "saurabh-store-pwa-v1";
+var CORE_ASSETS = [
   "./index.html",
   "./app.js",
   "./manifest.json"
@@ -8,7 +8,7 @@ var FILES_TO_CACHE = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(FILES_TO_CACHE).catch(function () {});
+      return cache.addAll(CORE_ASSETS).catch(function () {});
     })
   );
   self.skipWaiting();
