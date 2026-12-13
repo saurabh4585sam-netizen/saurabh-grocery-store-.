@@ -101,12 +101,12 @@
     var wb = document.getElementById("wholesaleModeBtn");
     var nt = document.getElementById("modeNote");
     if (mode === "Retail") {
-      rb.className = "mode-btn mode-active";
-      wb.className = "mode-btn mode-inactive";
+      if (rb) rb.className = "mode-btn mode-active";
+      if (wb) wb.className = "mode-btn mode-inactive";
       if (nt) nt.textContent = "Retail Mode: Ghar baithe order karein ya store pickup chunein.";
     } else {
-      wb.className = "mode-btn mode-active";
-      rb.className = "mode-btn mode-inactive";
+      if (wb) wb.className = "mode-btn mode-active";
+      if (rb) rb.className = "mode-btn mode-inactive";
       if (nt) nt.textContent = "Wholesale Mode: Bulk/retailer rate ke saath order karein.";
     }
     renderHome();
@@ -537,10 +537,12 @@
     renderStock();
   }
 
-  document.getElementById("loginToggleBtn").addEventListener("click", showPin);
-  document.getElementById("pinCancelBtn").addEventListener("click", showHome);
-  document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
-  document.getElementById("lockBtn").addEventListener("click", showHome);
-  document.getElementById("saveItemBtn").addEventListener("click", addNewItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { changeMode("Retail"); });
- 
+  var bLogin = document.getElementById("loginToggleBtn");
+  var bPinCancel = document.getElementById("pinCancelBtn");
+  var bPinSubmit = document.getElementById("pinSubmitBtn");
+  var bLock = document.getElementById("lockBtn");
+  var bSaveItem = document.getElementById("saveItemBtn");
+  var bRetail = document.getElementById("retailModeBtn");
+  var bWholesale = document.getElementById("wholesaleModeBtn");
+  var sType = document.getElementById("pickupOrDelivery");
+  v
