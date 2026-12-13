@@ -165,6 +165,30 @@
       margin-bottom: 10px;
       background: #ffffff;
     }
+    .item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      flex-shrink: 0;
+    }
+    .item-thumb-placeholder {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      background: #f9fafb;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
     .btn-edit {
       background: #f3f4f6;
       color: #111827;
@@ -316,6 +340,19 @@
       <div class="grid-2" style="margin-top:10px;">
         <input type="number" id="retailPriceInput" class="input-field" placeholder="Retail Price ₹" style="margin-bottom:0;" />
         <input type="number" id="wholesalePriceInput" class="input-field" placeholder="Wholesale Price ₹" style="margin-bottom:0;" />
+      </div>
+
+      <div style="margin-top:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:10px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Product Image (Optional)</div>
+        <input type="text" id="itemImageUrlInput" class="input-field" placeholder="Image URL paste karein (https://...)" style="margin-bottom:8px;background:#ffffff;" />
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="btn-edit" style="padding:8px 12px;display:inline-flex;align-items:center;cursor:pointer;">
+            Phone Se Photo Chunein
+            <input type="file" id="itemImageFileInput" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" id="clearItemImageBtn" class="btn-delete" style="padding:8px 12px;">Photo Hatayein</button>
+          <img id="newItemImagePreview" src="" alt="Preview" class="item-thumb hidden" />
+        </div>
       </div>
 
       <button type="button" id="saveItemBtn" class="btn-save-amber" style="margin-top:12px;margin-bottom:14px;">Save Item With Rate & Measurement</button>
