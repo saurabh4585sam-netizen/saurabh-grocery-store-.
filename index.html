@@ -118,6 +118,27 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-upi {
+      width: 100%;
+      background: #0284c7;
+      color: #ffffff;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .upi-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
     .btn-save-amber {
       width: 100%;
       background: #fbbf24;
@@ -230,6 +251,13 @@
           <span style="font-size:13px;font-weight:600;">Total Amount</span>
           <span id="totalAmountText" style="font-size:16px;font-weight:800;">₹0</span>
         </div>
+
+        <div class="upi-box">
+          <div><b>UPI Payment:</b> <span id="upiIdDisplay"></span></div>
+          <div style="font-size:11px;margin-top:2px;color:#0369a1;">Order ke baad ya abhi UPI app se payment kar sakte hain.</div>
+        </div>
+
+        <button type="button" id="upiPayBtn" class="btn-upi">Pay via UPI App</button>
 
         <div class="grid-2">
           <select id="pickupOrDelivery" class="select-field" style="margin-bottom:0;">
