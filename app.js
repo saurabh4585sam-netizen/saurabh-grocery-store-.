@@ -1,6 +1,7 @@
 (function () {
   var PIN = "1234";
   var LOW = 3;
+  var COD_FEE = 20;
   var WA_NUM = "916307610678";
   var UPI_ID = "6307610678@okbizaxis";
   var PAYEE = "SAURABH GROCERY STORE";
@@ -44,6 +45,16 @@
     return mode === "Wholesale" ? w : r;
   }
 
+  function selectedType() {
+    var el = document.getElementById("pickupOrDelivery");
+    return el ? el.value : "Store Pickup";
+  }
+
+  function getCodFeeForType(tp, subtotal) {
+    if (!subtotal || subtotal <= 0) return 0;
+    return tp === "Cash on Delivery" ? COD_FEE : 0;
+  }
+
   function cartSum() {
     var s = 0;
     for (var i = 0; i < cart.length; i++) {
@@ -51,6 +62,11 @@
       if (it) s += priceOf(it) * cart[i].qty;
     }
     return s;
+  }
+
+  function grandTotal() {
+    var sub = cartSum();
+    return sub + getCodFeeForType(selectedType(), sub);
   }
 
   function payUpi(amt) {
@@ -159,10 +175,13 @@
     var box = document.getElementById("cartBox");
     var tot = document.getElementById("totalAmountText");
     var ub = document.getElementById("upiPayBtn");
+    var codRow = document.getElementById("codFeeRow");
+    var codTxt = document.getElementById("codFeeText");
     if (!box) return;
 
     if (!cart.length) {
       box.innerHTML = '<p style="margin:0;color:#6b7280;">Cart khaali hai. Upar se item add karein.</p>';
+      if (codRow) codRow.classList.add("hidden");
       if (tot) tot.textContent = "₹0";
       if (ub) ub.textContent = "Pay via UPI App";
       return;
@@ -181,8 +200,21 @@
       h += "<b>₹" + line + "</b></div>";
     }
     box.innerHTML = h;
-    if (tot) tot.textContent = "₹" + sum;
-    if (ub) ub.textContent = "Pay ₹" + sum + " via UPI App";
+
+    var fee = getCodFeeForType(selectedType(), sum);
+    var finalSum = sum + fee;
+
+    if (codRow) {
+      if (fee > 0) {
+        codRow.classList.remove("hidden");
+        if (codTxt) codTxt.textContent = "+₹" + fee;
+      } else {
+        codRow.classList.add("hidden");
+      }
+    }
+
+    if (tot) tot.textContent = "₹" + finalSum;
+    if (ub) ub.textContent = "Pay ₹" + finalSum + " via UPI App";
   }
 
   function sendWa() {
@@ -193,7 +225,7 @@
   function makeOrder() {
     var nm = document.getElementById("custName").value.trim();
     var ph = document.getElementById("custPhone").value.trim();
-    var tp = document.getElementById("pickupOrDelivery").value;
+    var tp = selectedType();
     var mb = document.getElementById("orderMsg");
 
     if (!cart.length) { alert("Pehle cart mein item add karein."); return; }
@@ -210,7 +242,10 @@
       parts.push(it.name + " (" + packText(it) + ") ×" + c.qty);
     }
 
-    lastAmt = sum;
+    var fee = getCodFeeForType(tp, sum);
+    var finalSum = sum + fee;
+
+    lastAmt = finalSum;
     var tm = new Date().toLocaleString();
     orders.unshift({
       id: Date.now(),
@@ -219,7 +254,9 @@
       name: nm,
       phone: ph,
       itemsSummary: parts.join(", "),
-      total: sum,
+      subtotal: sum,
+      codFee: fee,
+      total: finalSum,
       status: "Pending",
       time: tm
     });
@@ -229,7 +266,9 @@
       "Name: " + nm + "\n" +
       "Phone: " + ph + "\n" +
       "Items: " + parts.join(", ") + "\n" +
-      "Total: ₹" + sum + "\n" +
+      "Subtotal: ₹" + sum + "\n" +
+      (fee > 0 ? "COD Fee: ₹" + fee + "\n" : "") +
+      "Total: ₹" + finalSum + "\n" +
       "UPI ID: " + UPI_ID + "\n" +
       "Time: " + tm;
 
@@ -242,8 +281,8 @@
     if (mb) {
       mb.classList.remove("hidden");
       mb.innerHTML =
-        "<div><b>Order Confirm!</b> (" + mode + " • " + tp + ") — Total: <b>₹" + sum + "</b> for " + nm + " (" + ph + ").</div>" +
-        '<button type="button" id="mUpi" style="margin-top:10px;width:100%;background:#0284c7;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Pay ₹' + sum + " via UPI</button>" +
+        "<div><b>Order Confirm!</b> (" + mode + " • " + tp + (fee > 0 ? " • COD Fee +₹" + fee : "") + ") — Total: <b>₹" + finalSum + "</b> for " + nm + " (" + ph + ").</div>" +
+        '<button type="button" id="mUpi" style="margin-top:10px;width:100%;background:#0284c7;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Pay ₹' + finalSum + " via UPI</button>" +
         '<button type="button" id="mWa" style="margin-top:8px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
       var u1 = document.getElementById("mUpi");
       if (u1) u1.addEventListener("click", function () { payUpi(lastAmt); });
@@ -293,6 +332,7 @@
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
       var st = o.status || "Pending";
+      var feeInfo = Number(o.codFee || 0) > 0 ? " • COD: +₹" + Number(o.codFee) : "";
       var bg = st === "Completed" ? "background:#dcfce7;color:#166534;"
         : st === "Cancelled" ? "background:#fee2e2;color:#991b1b;"
         : st === "Packed" ? "background:#fef3c7;color:#92400e;"
@@ -301,7 +341,7 @@
       h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">';
       h += "<div>";
       h += '<div style="font-weight:700;font-size:13px;">' + o.name + " (" + o.phone + ")</div>";
-      h += '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + "</div>";
+      h += '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + feeInfo + "</div>";
       h += '<div style="color:#374151;margin-top:3px;">' + o.itemsSummary + "</div>";
       h += '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + o.time + "</div>";
       h += "</div>";
@@ -503,14 +543,4 @@
   document.getElementById("lockBtn").addEventListener("click", showHome);
   document.getElementById("saveItemBtn").addEventListener("click", addNewItem);
   document.getElementById("retailModeBtn").addEventListener("click", function () { changeMode("Retail"); });
-  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { changeMode("Wholesale"); });
-  document.getElementById("upiPayBtn").addEventListener("click", function () { payUpi(cartSum()); });
-  document.getElementById("placeOrderBtn").addEventListener("click", makeOrder);
-  document.getElementById("exportJsonBtn").addEventListener("click", expJson);
-  document.getElementById("importJsonInput").addEventListener("change", impJson);
-
-  setUpiText();
-  renderHome();
-  renderCart();
-})();
-    
+ 
