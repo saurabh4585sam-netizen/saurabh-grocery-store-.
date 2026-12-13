@@ -1,5 +1,5 @@
 (function () {
-  var PIN = "1234";
+  var PIN = "MIRAHARI8863";
   var LOW = 3;
   var WA_NUM = "916307610678";
   var UPI_ID = "6307610678@okbizaxis";
@@ -103,7 +103,7 @@
     if (!box) return;
 
     if (!items.length) {
-      box.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi stock item nahi hai. Restore Backup karein ya Login (1234) se item add karein.</p>';
+      box.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi stock item nahi hai. Restore Backup karein ya Owner PIN se item add karein.</p>';
       return;
     }
 
@@ -467,7 +467,7 @@
       document.getElementById("stockPanel").classList.remove("hidden");
       renderStock();
     } else {
-      alert("PIN galat hai. 1234 daalein.");
+      alert("PIN galat hai.");
     }
   }
 
