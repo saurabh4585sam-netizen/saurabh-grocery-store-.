@@ -7,15 +7,15 @@
   var mode = "Retail";
 
   try {
-    var savedItems = localStorage.getItem("sgs_step1_items");
-    if (savedItems) items = JSON.parse(savedItems) || [];
+    var sItems = localStorage.getItem("sgs_step1_items");
+    if (sItems) items = JSON.parse(sItems) || [];
   } catch (e) {
     items = [];
   }
 
   try {
-    var savedOrders = localStorage.getItem("sgs_step3_orders");
-    if (savedOrders) orders = JSON.parse(savedOrders) || [];
+    var sOrders = localStorage.getItem("sgs_step3_orders");
+    if (sOrders) orders = JSON.parse(sOrders) || [];
   } catch (e) {
     orders = [];
   }
@@ -45,9 +45,9 @@
   }
 
   function updateCounter() {
-    var counter = document.getElementById("itemCounter");
-    if (counter) {
-      counter.textContent = "Saved Stock Items: " + items.length + " • Total Orders: " + orders.length;
+    var el = document.getElementById("itemCounter");
+    if (el) {
+      el.textContent = "Saved Stock Items: " + items.length + " • Total Orders: " + orders.length;
     }
   }
 
@@ -58,20 +58,14 @@
     var wBtn = document.getElementById("wholesaleModeBtn");
     var note = document.getElementById("modeNote");
 
-    if (rBtn && wBtn) {
-      if (mode === "Retail") {
-        rBtn.style.background = "#111827";
-        rBtn.style.color = "#ffffff";
-        wBtn.style.background = "#f1f5f9";
-        wBtn.style.color = "#0f172a";
-        if (note) note.textContent = "Retail Mode: Ghar baithe order karein ya store pickup chunein.";
-      } else {
-        wBtn.style.background = "#fbbf24";
-        wBtn.style.color = "#111827";
-        rBtn.style.background = "#f1f5f9";
-        rBtn.style.color = "#0f172a";
-        if (note) note.textContent = "Wholesale Mode: Bulk/retailer rate ke saath order karein.";
-      }
+    if (mode === "Retail") {
+      rBtn.className = "mode-btn mode-active";
+      wBtn.className = "mode-btn mode-inactive";
+      if (note) note.textContent = "Retail Mode: Ghar baithe order karein ya store pickup chunein.";
+    } else {
+      wBtn.className = "mode-btn mode-active";
+      rBtn.className = "mode-btn mode-inactive";
+      if (note) note.textContent = "Wholesale Mode: Bulk/retailer rate ke saath order karein.";
     }
 
     renderShopItems();
@@ -84,10 +78,11 @@
     if (!box) return;
 
     if (!items.length) {
-      box.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi stock item nahi hai. Upar Store Stock Login (1234) se item add karein.</p>';
+      box.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi stock item nahi hai. Store Stock Login (1234) se item add karein.</p>';
       return;
     }
 
+    var rateLabel = mode === "Wholesale" ? "Wholesale Rate" : "Retail Rate";
     var html = "";
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
@@ -96,15 +91,15 @@
       var measureText = formatMeasurement(it);
 
       html +=
-        '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
           "<div>" +
-            '<div style="font-weight:700;font-size:13px;">' + it.name + ' <span style="color:#b45309;">(' + measureText + ")</span></div>" +
-            '<div style="font-size:11px;color:#475569;margin-top:2px;">Stock: <b>' + qtyNum + "</b> • " + mode + " Rate: <b>₹" + rate + "</b></div>" +
+            '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + measureText + ")</span></div>" +
+            '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + qtyNum + "</b> • " + rateLabel + ": <b>₹" + rate + "</b></div>" +
           "</div>" +
           '<button type="button" data-shop-idx="' + i + '"' +
             (qtyNum <= 0 ? " disabled " : " ") +
-            'class="add-shop-btn" style="border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;' +
-            (qtyNum <= 0 ? "background:#fee2e2;color:#b91c1c;" : "background:#111827;color:#ffffff;") + '">' +
+            'class="add-shop-btn" style="border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;' +
+            (qtyNum <= 0 ? "background:#fee2e2;color:#dc2626;" : "background:#111827;color:#ffffff;") + '">' +
             (qtyNum <= 0 ? "Out" : "Add ₹" + rate) +
           "</button>" +
         "</div>";
@@ -151,7 +146,7 @@
     if (!box) return;
 
     if (!cart.length) {
-      box.innerHTML = '<p style="margin:0;color:#64748b;">Cart khaali hai. Upar se item add karein.</p>';
+      box.innerHTML = '<p style="margin:0;color:#6b7280;">Cart khaali hai. Upar se item add karein.</p>';
       if (totalEl) totalEl.textContent = "₹0";
       return;
     }
@@ -167,7 +162,7 @@
       total += line;
 
       html +=
-        '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">' +
+        '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f9fafb;">' +
           '<span style="font-weight:600;">' + it.name + " (" + formatMeasurement(it) + ") × " + c.qty + "</span>" +
           "<b>₹" + line + "</b>" +
         "</div>";
@@ -177,14 +172,10 @@
   }
 
   function placeOrder() {
-    var nameEl = document.getElementById("custName");
-    var phoneEl = document.getElementById("custPhone");
-    var typeEl = document.getElementById("pickupOrDelivery");
+    var name = document.getElementById("custName").value.trim();
+    var phone = document.getElementById("custPhone").value.trim();
+    var type = document.getElementById("pickupOrDelivery").value;
     var msgBox = document.getElementById("orderMsg");
-
-    var name = nameEl ? nameEl.value.trim() : "";
-    var phone = phoneEl ? phoneEl.value.trim() : "";
-    var type = typeEl ? typeEl.value : "Store Pickup";
 
     if (!cart.length) {
       alert("Pehle cart mein item add karein.");
@@ -223,12 +214,12 @@
     saveItems();
     saveOrders();
     cart = [];
-    if (nameEl) nameEl.value = "";
-    if (phoneEl) phoneEl.value = "";
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
 
     if (msgBox) {
       msgBox.classList.remove("hidden");
-      msgBox.innerHTML = "<b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + ").";
+      msgBox.innerHTML = "<b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + "). Stock update ho gaya hai.";
     }
 
     renderShopItems();
@@ -257,7 +248,7 @@
       var entry = lowList[j];
       var tag = entry.qty === 0 ? "OUT OF STOCK" : "LOW STOCK";
       html +=
-        '<div style="color:#991b1b;margin-bottom:2px;">• <b>' + entry.item.name + " (" + formatMeasurement(entry.item) + ")</b> — <b>" + entry.qty + "</b> left [" + tag + "]</div>";
+        '<div style="color:#991b1b;margin-top:3px;">• <b>' + entry.item.name + " (" + formatMeasurement(entry.item) + ")</b> — <b>" + entry.qty + "</b> left [" + tag + "]</div>";
     }
     box.innerHTML = html;
   }
@@ -274,7 +265,7 @@
     if (!box) return;
 
     if (!orders.length) {
-      box.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi order save nahi hai.</p>';
+      box.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi order save nahi hai.</p>';
       return;
     }
 
@@ -282,30 +273,33 @@
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
       var currentStatus = o.status || "Pending";
-      var badgeBg =
+      var badgeStyle =
         currentStatus === "Completed"
-          ? "#dcfce7;color:#166534;"
+          ? "background:#dcfce7;color:#166534;"
           : currentStatus === "Cancelled"
-          ? "#fee2e2;color:#991b1b;"
+          ? "background:#fee2e2;color:#991b1b;"
           : currentStatus === "Packed"
-          ? "#fef3c7;color:#92400e;"
-          : "#e2e8f0;color:#1e293b;";
+          ? "background:#fef3c7;color:#92400e;"
+          : "background:#e5e7eb;color:#1f2937;";
 
       html +=
-        '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;background:#f8fafc;">' +
+        '<div class="item-card" style="background:#f9fafb;font-size:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
             "<div>" +
-              "<b>" + o.name + " (" + o.phone + ")</b> • <span style='font-weight:700;color:#047857;'>₹" + o.total + "</span>" +
-              '<div style="font-size:11px;color:#334155;margin-top:2px;">' + o.mode + " • " + o.type + "</div>" +
-              '<div style="font-size:11px;color:#475569;margin-top:2px;">' + o.itemsSummary + "</div>" +
-              '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + o.time + "</div>" +
+              '<div style="font-weight:700;font-size:13px;">' + o.name + " (" + o.phone + ")</div>" +
+              '<div style="color:#4b5563;margin-top:2px;">' + o.mode + " • " + o.type + "</div>" +
+              '<div style="color:#374151;margin-top:3px;">' + o.itemsSummary + "</div>" +
+              '<div style="font-size:11px;color:#9ca3af;margin-top:3px;">' + o.time + "</div>" +
             "</div>" +
-            '<span style="font-size:10px;padding:4px 8px;border-radius:8px;font-weight:700;background:' + badgeBg + '">' + currentStatus + "</span>" +
+            '<div style="text-align:right;">' +
+              '<div style="font-weight:800;color:#059669;font-size:13px;">₹' + o.total + "</div>" +
+              '<span style="display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:8px;font-weight:700;' + badgeStyle + '">' + currentStatus + "</span>" +
+            "</div>" +
           "</div>" +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;">' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Packed" class="ord-st-btn btn-light">Packed</button>' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Completed" class="ord-st-btn btn-light">Completed</button>' +
-            '<button type="button" data-ord-idx="' + i + '" data-st="Cancelled" class="ord-st-btn btn-danger">Cancel</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;">' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Packed" class="ord-st-btn btn-edit">Packed</button>' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Completed" class="ord-st-btn btn-edit">Completed</button>' +
+            '<button type="button" data-ord-idx="' + i + '" data-st="Cancelled" class="ord-st-btn btn-delete">Cancel</button>' +
           "</div>" +
         "</div>";
     }
@@ -326,7 +320,7 @@
     if (!listEl) return;
 
     if (!items.length) {
-      listEl.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi item add nahi hai. Upar se add karein.</p>';
+      listEl.innerHTML = '<p style="margin:0;font-size:12px;color:#6b7280;">Abhi koi item add nahi hai. Upar se add karein.</p>';
     } else {
       var html = "";
       for (var i = 0; i < items.length; i++) {
@@ -338,20 +332,20 @@
         var lowTag = qtyNum <= LOW_STOCK_THRESHOLD ? ' <span style="color:#dc2626;font-weight:700;">(Low)</span>' : "";
 
         html +=
-          '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;">' +
+          '<div class="item-card">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
               "<div>" +
-                '<div style="font-weight:700;font-size:13px;">' + it.name + ' <span style="color:#b45309;">(' + measureText + ")</span>" + lowTag + "</div>" +
-                '<div style="font-size:11px;color:#475569;margin-top:2px;">Stock: <b>' + qtyNum + "</b> • Retail: ₹" + rPrice + " • Wholesale: ₹" + wPrice + "</div>" +
+                '<div style="font-weight:700;font-size:14px;">' + it.name + ' <span style="color:#d97706;">(' + measureText + ")</span>" + lowTag + "</div>" +
+                '<div style="font-size:12px;color:#4b5563;margin-top:3px;">Stock: <b>' + qtyNum + "</b> • Retail: ₹" + rPrice + " • Wholesale: ₹" + wPrice + "</div>" +
               "</div>" +
-              '<div style="display:flex;gap:6px;">' +
-                '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn btn-light" style="width:30px;height:30px;padding:0;font-weight:700;">-</button>' +
-                '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn btn-light" style="width:30px;height:30px;padding:0;font-weight:700;">+</button>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" data-idx="' + i + '" data-d="-1" class="step-btn">-</button>' +
+                '<button type="button" data-idx="' + i + '" data-d="1" class="step-btn">+</button>' +
               "</div>" +
             "</div>" +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9;">' +
-              '<button type="button" data-edit-idx="' + i + '" class="edit-item-btn btn-light">Edit</button>' +
-              '<button type="button" data-del-idx="' + i + '" class="del-item-btn btn-danger">Delete</button>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f3f4f6;">' +
+              '<button type="button" data-edit-idx="' + i + '" class="edit-item-btn btn-edit">Edit</button>' +
+              '<button type="button" data-del-idx="' + i + '" class="del-item-btn btn-delete">Delete</button>' +
             "</div>" +
           "</div>";
       }
@@ -470,42 +464,29 @@
   }
 
   function showPinBox() {
-    var homeBox = document.getElementById("homeBox");
-    var modeBar = document.getElementById("buyerModeBar");
-    var stockPanel = document.getElementById("stockPanel");
-    var pinBox = document.getElementById("pinBox");
-    if (homeBox) homeBox.classList.add("hidden");
-    if (modeBar) modeBar.classList.add("hidden");
-    if (stockPanel) stockPanel.classList.add("hidden");
-    if (pinBox) pinBox.classList.remove("hidden");
+    document.getElementById("homeBox").classList.add("hidden");
+    document.getElementById("buyerModeBar").classList.add("hidden");
+    document.getElementById("stockPanel").classList.add("hidden");
+    document.getElementById("pinBox").classList.remove("hidden");
     var inp = document.getElementById("pinInput");
-    if (inp) {
-      inp.value = "";
-      inp.focus();
-    }
+    inp.value = "";
+    inp.focus();
   }
 
   function showHomeBox() {
-    var pinBox = document.getElementById("pinBox");
-    var stockPanel = document.getElementById("stockPanel");
-    var homeBox = document.getElementById("homeBox");
-    var modeBar = document.getElementById("buyerModeBar");
-    if (pinBox) pinBox.classList.add("hidden");
-    if (stockPanel) stockPanel.classList.add("hidden");
-    if (homeBox) homeBox.classList.remove("hidden");
-    if (modeBar) modeBar.classList.remove("hidden");
+    document.getElementById("pinBox").classList.add("hidden");
+    document.getElementById("stockPanel").classList.add("hidden");
+    document.getElementById("homeBox").classList.remove("hidden");
+    document.getElementById("buyerModeBar").classList.remove("hidden");
     renderShopItems();
     renderCart();
   }
 
   function checkPin() {
-    var inp = document.getElementById("pinInput");
-    var val = inp ? inp.value.trim() : "";
+    var val = document.getElementById("pinInput").value.trim();
     if (val === PIN) {
-      var pinBox = document.getElementById("pinBox");
-      var stockPanel = document.getElementById("stockPanel");
-      if (pinBox) pinBox.classList.add("hidden");
-      if (stockPanel) stockPanel.classList.remove("hidden");
+      document.getElementById("pinBox").classList.add("hidden");
+      document.getElementById("stockPanel").classList.remove("hidden");
       renderStock();
     } else {
       alert("PIN galat hai. 1234 daalein.");
@@ -520,12 +501,12 @@
     var rEl = document.getElementById("retailPriceInput");
     var wEl = document.getElementById("wholesalePriceInput");
 
-    var name = nameEl ? nameEl.value.trim() : "";
-    var packSize = packEl ? Number(packEl.value) || 1 : 1;
-    var unit = unitEl ? unitEl.value || "kg" : "kg";
-    var qty = qtyEl ? Number(qtyEl.value) : NaN;
-    var retailPrice = rEl ? Number(rEl.value) || 50 : 50;
-    var wholesalePrice = wEl ? Number(wEl.value) || retailPrice : retailPrice;
+    var name = nameEl.value.trim();
+    var packSize = Number(packEl.value) || 1;
+    var unit = unitEl.value || "kg";
+    var qty = Number(qtyEl.value);
+    var retailPrice = Number(rEl.value) || 50;
+    var wholesalePrice = Number(wEl.value) || retailPrice;
 
     if (!name || isNaN(qty) || qty < 0) {
       alert("Item ka naam aur sahi Stock Qty daalein.");
@@ -542,25 +523,25 @@
     });
     saveItems();
 
-    if (nameEl) nameEl.value = "";
-    if (packEl) packEl.value = "";
-    if (qtyEl) qtyEl.value = "";
-    if (rEl) rEl.value = "";
-    if (wEl) wEl.value = "";
+    nameEl.value = "";
+    packEl.value = "";
+    qtyEl.value = "";
+    rEl.value = "";
+    wEl.value = "";
     renderStock();
   }
 
-  function bindEvents() {
-    var loginToggleBtn = document.getElementById("loginToggleBtn");
-    var pinCancelBtn = document.getElementById("pinCancelBtn");
-    var pinSubmitBtn = document.getElementById("pinSubmitBtn");
-    var pinInput = document.getElementById("pinInput");
-    var lockBtn = document.getElementById("lockBtn");
-    var saveItemBtn = document.getElementById("saveItemBtn");
-    var retailModeBtn = document.getElementById("retailModeBtn");
-    var wholesaleModeBtn = document.getElementById("wholesaleModeBtn");
-    var placeOrderBtn = document.getElementById("placeOrderBtn");
-    var exportJsonBtn = document.getElementById("exportJsonBtn");
-    var importJsonInput = document.getElementById("importJsonInput");
+  document.getElementById("loginToggleBtn").addEventListener("click", showPinBox);
+  document.getElementById("pinCancelBtn").addEventListener("click", showHomeBox);
+  document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
+  document.getElementById("lockBtn").addEventListener("click", showHomeBox);
+  document.getElementById("saveItemBtn").addEventListener("click", addItem);
+  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("Retail"); });
+  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { setMode("Wholesale"); });
+  document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
+  document.getElementById("exportJsonBtn").addEventListener("click", exportBackup);
+  document.getElementById("importJsonInput").addEventListener("change", importBackup);
 
-    if (loginToggleBt
+  renderShopItems();
+  renderCart();
+})();
