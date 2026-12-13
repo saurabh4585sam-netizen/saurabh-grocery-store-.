@@ -4,44 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAURABH GROCERY STORE</title>
-  <meta name="theme-color" content="#111827" />
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
     }
-    .wrap {
-      max-width: 600px;
+    .container {
+      max-width: 560px;
       margin: 0 auto;
     }
     .card {
       background: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
-    .header {
+    .header-card {
       background: #111827;
       color: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
-    .header h1 {
+    .header-card h1 {
       margin: 0;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
-    .header p {
+    .header-card p {
       margin: 4px 0 0;
       font-size: 12px;
       color: #d1d5db;
@@ -50,192 +50,227 @@
       background: #fbbf24;
       color: #111827;
       border: 0;
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-radius: 12px;
+      padding: 10px 14px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .mode-grid {
+    .mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      padding: 8px;
     }
-    .mode-grid button {
-      padding: 10px;
-      border-radius: 10px;
+    .mode-btn {
       border: 0;
+      border-radius: 12px;
+      padding: 11px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-dark {
+    .mode-active {
       background: #111827;
       color: #ffffff;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
     }
-    .btn-amber {
-      background: #fbbf24;
+    .mode-inactive {
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
       color: #111827;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    }
+    .input-field, .select-field {
       width: 100%;
-    }
-    .btn-light {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #f8fafc;
+      padding: 11px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
       font-size: 13px;
-      margin-bottom: 8px;
+      color: #111827;
+      margin-bottom: 10px;
     }
-    .row-2 {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
-    .row-3 {
+    .grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
     }
-    .alert-box {
+    .btn-primary {
+      width: 100%;
+      background: #111827;
+      color: #ffffff;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save-amber {
+      width: 100%;
+      background: #fbbf24;
+      color: #111827;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .alert-card {
       background: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
       font-size: 12px;
     }
-    .msg-box {
+    .item-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .btn-edit {
+      background: #f3f4f6;
+      color: #111827;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-delete {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .order-confirm-box {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
       color: #065f46;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
       font-size: 12px;
+      line-height: 1.45;
     }
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- Header -->
-    <div class="header">
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header-card">
       <div>
         <h1>SAURABH GROCERY STORE</h1>
-        <p>Order Status • Low Stock Alert • Stock</p>
+        <p>Step 4A: Order Status • Low Stock Alert</p>
       </div>
-      <button type="button" id="loginToggleBtn" class="btn-login" onclick="sgsShowPin()">Store Stock Login</button>
+      <button type="button" id="loginToggleBtn" class="btn-login">Store Stock Login</button>
     </div>
 
-    <!-- Buyer Mode Switch -->
-    <div id="buyerModeBar" class="card mode-grid">
-      <button type="button" id="retailModeBtn" onclick="sgsSetMode('Retail')" style="background:#111827;color:#ffffff;">Customer Order / Pickup</button>
-      <button type="button" id="wholesaleModeBtn" onclick="sgsSetMode('Wholesale')" style="background:#f1f5f9;color:#0f172a;">Wholesale (Bulk)</button>
+    <!-- Buyer Mode Toggle -->
+    <div id="buyerModeBar" class="card mode-bar">
+      <button type="button" id="retailModeBtn" class="mode-btn mode-active">Customer Order / Pickup</button>
+      <button type="button" id="wholesaleModeBtn" class="mode-btn mode-inactive">Wholesale (Bulk)</button>
     </div>
 
-    <!-- Home / Buyer View -->
+    <!-- Buyer / Home View -->
     <div id="homeBox">
       <div class="card">
-        <p id="modeNote" style="margin:0 0 6px;font-size:12px;font-weight:700;color:#047857;">
+        <div id="modeNote" style="font-size:12px;font-weight:700;color:#059669;margin-bottom:4px;">
           Retail Mode: Ghar baithe order karein ya store pickup chunein.
-        </p>
-        <p id="itemCounter" style="margin:0;font-size:12px;color:#475569;"></p>
+        </div>
+        <div id="itemCounter" style="font-size:12px;color:#6b7280;"></div>
       </div>
 
       <div class="card">
-        <h2 style="margin:0 0 10px;font-size:14px;">Select Items to Order</h2>
+        <h2 class="section-title">Select Items to Order</h2>
         <div id="shopItemsList"></div>
       </div>
 
       <div class="card">
-        <h2 style="margin:0 0 10px;font-size:14px;">Cart & Order Details</h2>
-        <div id="cartBox" style="font-size:12px;margin-bottom:8px;">
-          <p style="margin:0;color:#64748b;">Cart khaali hai. Upar se item add karein.</p>
+        <h2 class="section-title">Cart & Order Details</h2>
+        <div id="cartBox" style="font-size:12px;margin-bottom:10px;">
+          <p style="margin:0;color:#6b7280;">Cart khaali hai. Upar se item add karein.</p>
         </div>
 
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-          <strong>Total Amount</strong>
-          <strong id="totalAmountText" style="font-size:16px;">₹0</strong>
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:600;">Total Amount</span>
+          <span id="totalAmountText" style="font-size:16px;font-weight:800;">₹0</span>
         </div>
 
-        <div class="row-2">
-          <select id="pickupOrDelivery" style="margin-bottom:0;">
+        <div class="grid-2">
+          <select id="pickupOrDelivery" class="select-field" style="margin-bottom:0;">
             <option value="Store Pickup">Store Pickup</option>
             <option value="Home Delivery">Home Delivery</option>
           </select>
-          <input type="text" id="custName" placeholder="Name / Shop Name" style="margin-bottom:0;" />
+          <input type="text" id="custName" class="input-field" placeholder="Name / Shop Name" style="margin-bottom:0;" />
         </div>
 
-        <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit Phone Number" style="margin-top:8px;" />
+        <input type="tel" id="custPhone" class="input-field" maxlength="10" placeholder="10-digit Phone Number" style="margin-top:10px;" />
 
-        <button type="button" id="placeOrderBtn" class="btn-dark" onclick="sgsPlaceOrder()">Place Order</button>
-        <div id="orderMsg" class="msg-box hidden"></div>
+        <button type="button" id="placeOrderBtn" class="btn-primary">Place Order</button>
+        <div id="orderMsg" class="order-confirm-box hidden"></div>
       </div>
     </div>
 
-    <!-- Owner PIN Box -->
+    <!-- PIN Box -->
     <div id="pinBox" class="card hidden">
-      <h2 style="margin:0 0 10px;font-size:15px;">Owner PIN Login</h2>
-      <input type="password" id="pinInput" placeholder="Enter PIN (1234)" />
-      <div class="row-2">
-        <button type="button" id="pinSubmitBtn" class="btn-dark" onclick="sgsCheckPin()">Unlock Stock</button>
-        <button type="button" id="pinCancelBtn" class="btn-light" onclick="sgsShowHome()">Cancel</button>
+      <h2 class="section-title">Owner PIN Login</h2>
+      <input type="password" id="pinInput" class="input-field" placeholder="Enter PIN (1234)" />
+      <div class="grid-2">
+        <button type="button" id="pinSubmitBtn" class="btn-primary">Unlock Stock</button>
+        <button type="button" id="pinCancelBtn" class="btn-edit" style="padding:12px;">Cancel</button>
       </div>
     </div>
 
-    <!-- Stock Panel -->
+    <!-- Stock Manager Panel -->
     <div id="stockPanel" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;font-size:15px;">Store Stock Manager</h2>
-        <button type="button" id="lockBtn" onclick="sgsShowHome()" style="background:none;border:0;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">Lock</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:16px;font-weight:800;">Store Stock Manager</h2>
+        <button type="button" id="lockBtn" style="background:none;border:0;color:#dc2626;font-weight:700;font-size:13px;cursor:pointer;">Lock</button>
       </div>
 
-      <div class="alert-box">
-        <div style="font-weight:700;margin-bottom:4px;">Low Stock Alert (≤ 3 Stock)</div>
+      <div class="alert-card">
+        <div style="font-weight:700;color:#451a03;margin-bottom:4px;">Low Stock Alert (≤ 3 Stock)</div>
         <div id="lowStockBox"></div>
       </div>
 
-      <input type="text" id="itemNameInput" placeholder="Item name (e.g. Namak, Aata, Sarso Tel)" />
+      <input type="text" id="itemNameInput" class="input-field" placeholder="Item name (e.g. Namak, Aata, Sarso Tel)" />
 
-      <div class="row-3">
-        <input type="number" step="any" id="packSizeInput" placeholder="Pack (e.g. 1, 5)" style="margin-bottom:0;" />
-        <select id="unitSelect" style="margin-bottom:0;">
+      <div class="grid-3">
+        <input type="number" step="any" id="packSizeInput" class="input-field" placeholder="Pack (e.g. 1, 5)" style="margin-bottom:0;" />
+        <select id="unitSelect" class="select-field" style="margin-bottom:0;">
           <option value="kg">kg</option>
           <option value="g">g</option>
           <option value="L">L (Litre)</option>
@@ -245,284 +280,38 @@
           <option value="crate">crate</option>
           <option value="dozen">dozen</option>
         </select>
-        <input type="number" id="itemQtyInput" placeholder="Stock Qty" style="margin-bottom:0;" />
+        <input type="number" id="itemQtyInput" class="input-field" placeholder="Stock Qty" style="margin-bottom:0;" />
       </div>
 
-      <div class="row-2" style="margin-top:8px;">
-        <input type="number" id="retailPriceInput" placeholder="Retail Price ₹" style="margin-bottom:0;" />
-        <input type="number" id="wholesalePriceInput" placeholder="Wholesale Price ₹" style="margin-bottom:0;" />
+      <div class="grid-2" style="margin-top:10px;">
+        <input type="number" id="retailPriceInput" class="input-field" placeholder="Retail Price ₹" style="margin-bottom:0;" />
+        <input type="number" id="wholesalePriceInput" class="input-field" placeholder="Wholesale Price ₹" style="margin-bottom:0;" />
       </div>
 
-      <button type="button" id="saveItemBtn" class="btn-amber" onclick="sgsAddItem()" style="margin-top:10px;">Save Item With Rate & Measurement</button>
+      <button type="button" id="saveItemBtn" class="btn-save-amber" style="margin-top:12px;margin-bottom:14px;">Save Item With Rate & Measurement</button>
 
-      <div id="stockList" style="margin-top:12px;"></div>
+      <div id="stockList"></div>
 
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
-        <h3 style="margin:0 0 8px;font-size:14px;">Saved Orders (Pickup / Delivery / Wholesale)</h3>
+      <!-- Saved Orders -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e5e7eb;">
+        <h3 style="margin:0 0 10px;font-size:15px;font-weight:700;">Saved Orders (Pickup / Delivery / Wholesale)</h3>
         <div id="ordersListBox"></div>
       </div>
 
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
-        <h3 style="margin:0 0 8px;font-size:12px;">Backup & Restore (JSON)</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="exportJsonBtn" onclick="sgsExportBackup()" class="btn-light" style="background:#111827;color:#fff;border:0;">Download Backup</button>
-          <label class="btn-light" style="cursor:pointer;">
+      <!-- JSON Backup & Restore -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e5e7eb;">
+        <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Backup & Restore (JSON)</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="exportJsonBtn" class="btn-primary" style="width:auto;padding:10px 14px;font-size:12px;">Download Backup</button>
+          <label class="btn-edit" style="padding:10px 14px;display:inline-flex;align-items:center;">
             Restore Backup
-            <input type="file" id="importJsonInput" accept=".json" onchange="sgsImportBackup(event)" style="display:none;" />
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
           </label>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      var LOW_STOCK_THRESHOLD = 3;
-      var items = [];
-      var orders = [];
-      var cart = [];
-      var mode = "Retail";
-
-      try {
-        var savedItems = localStorage.getItem("sgs_step1_items");
-        if (savedItems) items = JSON.parse(savedItems) || [];
-      } catch (e) {
-        items = [];
-      }
-
-      try {
-        var savedOrders = localStorage.getItem("sgs_step3_orders");
-        if (savedOrders) orders = JSON.parse(savedOrders) || [];
-      } catch (e) {
-        orders = [];
-      }
-
-      function saveItems() {
-        try {
-          localStorage.setItem("sgs_step1_items", JSON.stringify(items));
-        } catch (e) {}
-      }
-
-      function saveOrders() {
-        try {
-          localStorage.setItem("sgs_step3_orders", JSON.stringify(orders));
-        } catch (e) {}
-      }
-
-      function formatMeasurement(item) {
-        var packVal = item.packSize ? item.packSize : 1;
-        var unitVal = item.unit ? item.unit : "pcs";
-        return packVal + " " + unitVal;
-      }
-
-      function getRate(item) {
-        var r = Number(item.retailPrice || 50);
-        var w = Number(item.wholesalePrice || r);
-        return mode === "Wholesale" ? w : r;
-      }
-
-      function updateCounter() {
-        var counter = document.getElementById("itemCounter");
-        if (counter) {
-          counter.textContent = "Saved Stock Items: " + items.length + " • Total Orders: " + orders.length;
-        }
-      }
-
-      function renderShopItems() {
-        updateCounter();
-        var box = document.getElementById("shopItemsList");
-        if (!box) return;
-
-        if (!items.length) {
-          box.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi stock item nahi hai. Upar Store Stock Login (1234) se item add karein.</p>';
-          return;
-        }
-
-        var html = "";
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          var qtyNum = Number(it.qty || 0);
-          var rate = getRate(it);
-          var measureText = formatMeasurement(it);
-
-          html +=
-            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-              "<div>" +
-                '<div style="font-weight:700;font-size:13px;">' + it.name + ' <span style="color:#b45309;">(' + measureText + ")</span></div>" +
-                '<div style="font-size:11px;color:#475569;margin-top:2px;">Stock: <b>' + qtyNum + "</b> • " + mode + " Rate: <b>₹" + rate + "</b></div>" +
-              "</div>" +
-              '<button type="button"' +
-                (qtyNum <= 0 ? " disabled " : " ") +
-                'onclick="sgsAddToCart(' + i + ')" style="border:0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;' +
-                (qtyNum <= 0 ? "background:#fee2e2;color:#b91c1c;" : "background:#111827;color:#ffffff;") + '">' +
-                (qtyNum <= 0 ? "Out" : "Add ₹" + rate) +
-              "</button>" +
-            "</div>";
-        }
-        box.innerHTML = html;
-      }
-
-      function renderCart() {
-        var box = document.getElementById("cartBox");
-        var totalEl = document.getElementById("totalAmountText");
-        if (!box) return;
-
-        if (!cart.length) {
-          box.innerHTML = '<p style="margin:0;color:#64748b;">Cart khaali hai. Upar se item add karein.</p>';
-          if (totalEl) totalEl.textContent = "₹0";
-          return;
-        }
-
-        var total = 0;
-        var html = "";
-        for (var i = 0; i < cart.length; i++) {
-          var c = cart[i];
-          var it = items[c.itemIndex];
-          if (!it) continue;
-          var rate = getRate(it);
-          var line = rate * c.qty;
-          total += line;
-
-          html +=
-            '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">' +
-              '<span style="font-weight:600;">' + it.name + " (" + formatMeasurement(it) + ") × " + c.qty + "</span>" +
-              "<b>₹" + line + "</b>" +
-            "</div>";
-        }
-        box.innerHTML = html;
-        if (totalEl) totalEl.textContent = "₹" + total;
-      }
-
-      function renderLowStockAlert() {
-        var box = document.getElementById("lowStockBox");
-        if (!box) return;
-
-        var lowList = [];
-        for (var i = 0; i < items.length; i++) {
-          var q = Number(items[i].qty || 0);
-          if (q <= LOW_STOCK_THRESHOLD) {
-            lowList.push({ item: items[i], qty: q });
-          }
-        }
-
-        if (!lowList.length) {
-          box.innerHTML = '<div style="color:#065f46;font-weight:600;">Sabhi items ka stock safe hai (3 se zyada).</div>';
-          return;
-        }
-
-        var html = "";
-        for (var j = 0; j < lowList.length; j++) {
-          var entry = lowList[j];
-          var tag = entry.qty === 0 ? "OUT OF STOCK" : "LOW STOCK";
-          html +=
-            '<div style="color:#991b1b;margin-bottom:2px;">• <b>' + entry.item.name + " (" + formatMeasurement(entry.item) + ")</b> — <b>" + entry.qty + "</b> left [" + tag + "]</div>";
-        }
-        box.innerHTML = html;
-      }
-
-      function renderOrdersList() {
-        var box = document.getElementById("ordersListBox");
-        if (!box) return;
-
-        if (!orders.length) {
-          box.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi order save nahi hai.</p>';
-          return;
-        }
-
-        var html = "";
-        for (var i = 0; i < orders.length; i++) {
-          var o = orders[i];
-          var currentStatus = o.status || "Pending";
-          var badgeBg =
-            currentStatus === "Completed"
-              ? "#dcfce7;color:#166534;"
-              : currentStatus === "Cancelled"
-              ? "#fee2e2;color:#991b1b;"
-              : currentStatus === "Packed"
-              ? "#fef3c7;color:#92400e;"
-              : "#e2e8f0;color:#1e293b;";
-
-          html +=
-            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;background:#f8fafc;">' +
-              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-                "<div>" +
-                  "<b>" + o.name + " (" + o.phone + ")</b> • <span style='font-weight:700;color:#047857;'>₹" + o.total + "</span>" +
-                  '<div style="font-size:11px;color:#334155;margin-top:2px;">' + o.mode + " • " + o.type + "</div>" +
-                  '<div style="font-size:11px;color:#475569;margin-top:2px;">' + o.itemsSummary + "</div>" +
-                  '<div style="font-size:10px;color:#94a3b8;margin-top:2px;">' + o.time + "</div>" +
-                "</div>" +
-                '<span style="font-size:10px;padding:4px 8px;border-radius:8px;font-weight:700;background:' + badgeBg + '">' + currentStatus + "</span>" +
-              "</div>" +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;">' +
-                '<button type="button" onclick="sgsSetOrderStatus(' + i + ',\'Packed\')" class="btn-light">Packed</button>' +
-                '<button type="button" onclick="sgsSetOrderStatus(' + i + ',\'Completed\')" class="btn-light">Completed</button>' +
-                '<button type="button" onclick="sgsSetOrderStatus(' + i + ',\'Cancelled\')" class="btn-danger">Cancel</button>' +
-              "</div>" +
-            "</div>";
-        }
-        box.innerHTML = html;
-      }
-
-      function renderStock() {
-        updateCounter();
-        renderLowStockAlert();
-        var listEl = document.getElementById("stockList");
-        if (!listEl) return;
-
-        if (!items.length) {
-          listEl.innerHTML = '<p style="margin:0;font-size:12px;color:#64748b;">Abhi koi item add nahi hai. Upar se add karein.</p>';
-        } else {
-          var html = "";
-          for (var i = 0; i < items.length; i++) {
-            var it = items[i];
-            var measureText = formatMeasurement(it);
-            var qtyNum = Number(it.qty || 0);
-            var rPrice = Number(it.retailPrice || 50);
-            var wPrice = Number(it.wholesalePrice || rPrice);
-            var lowTag = qtyNum <= LOW_STOCK_THRESHOLD ? ' <span style="color:#dc2626;font-weight:700;">(Low)</span>' : "";
-
-            html +=
-              '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-                  "<div>" +
-                    '<div style="font-weight:700;font-size:13px;">' + it.name + ' <span style="color:#b45309;">(' + measureText + ")</span>" + lowTag + "</div>" +
-                    '<div style="font-size:11px;color:#475569;margin-top:2px;">Stock: <b>' + qtyNum + "</b> • Retail: ₹" + rPrice + " • Wholesale: ₹" + wPrice + "</div>" +
-                  "</div>" +
-                  '<div style="display:flex;gap:6px;">' +
-                    '<button type="button" onclick="sgsStepQty(' + i + ',-1)" class="btn-light" style="width:30px;height:30px;padding:0;font-weight:700;">-</button>' +
-                    '<button type="button" onclick="sgsStepQty(' + i + ',1)" class="btn-light" style="width:30px;height:30px;padding:0;font-weight:700;">+</button>' +
-                  "</div>" +
-                "</div>" +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9;">' +
-                  '<button type="button" onclick="sgsEditItem(' + i + ')" class="btn-light">Edit</button>' +
-                  '<button type="button" onclick="sgsDeleteItem(' + i + ')" class="btn-danger">Delete</button>' +
-                "</div>" +
-              "</div>";
-          }
-          listEl.innerHTML = html;
-        }
-
-        renderOrdersList();
-      }
-
-      window.sgsShowPin = function () {
-        document.getElementById("homeBox").classList.add("hidden");
-        document.getElementById("buyerModeBar").classList.add("hidden");
-        document.getElementById("stockPanel").classList.add("hidden");
-        document.getElementById("pinBox").classList.remove("hidden");
-        var inp = document.getElementById("pinInput");
-        inp.value = "";
-        inp.focus();
-      };
-
-      window.sgsShowHome = function () {
-        document.getElementById("pinBox").classList.add("hidden");
-        document.getElementById("stockPanel").classList.add("hidden");
-        document.getElementById("homeBox").classList.remove("hidden");
-        document.getElementById("buyerModeBar").classList.remove("hidden");
-        renderShopItems();
-        renderCart();
-      };
-
-      window.sgsCheckPin = function () {
-        var val = document.getElementBy
+  <script src="./app.js"></script>
+</body>
+</html>
