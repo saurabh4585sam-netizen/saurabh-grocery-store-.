@@ -1,10 +1,13 @@
 (function () {
   var PIN = "1234";
   var LOW_STOCK_THRESHOLD = 3;
+  var STORE_WHATSAPP_NUMBER = "916307610678";
+
   var items = [];
   var orders = [];
   var cart = [];
   var mode = "Retail";
+  var lastWhatsAppText = "";
 
   try {
     var sItems = localStorage.getItem("sgs_step1_items");
@@ -171,6 +174,31 @@
     if (totalEl) totalEl.textContent = "₹" + total;
   }
 
+  function buildWhatsAppMessage(orderObj) {
+    return (
+      "*SAURABH GROCERY STORE — NEW ORDER*\n" +
+      "Mode: " + orderObj.mode + " (" + orderObj.type + ")\n" +
+      "Customer / Shop: " + orderObj.name + "\n" +
+      "Phone: " + orderObj.phone + "\n" +
+      "Items: " + orderObj.itemsSummary + "\n" +
+      "Total Amount: ₹" + orderObj.total + "\n" +
+      "Time: " + orderObj.time
+    );
+  }
+
+  function shareOrderOnWhatsApp() {
+    if (!lastWhatsAppText) {
+      alert("Pehle order place karein, uske baad WhatsApp par share karein.");
+      return;
+    }
+    var cleanNum = String(STORE_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+    var encoded = encodeURIComponent(lastWhatsAppText);
+    var url = cleanNum
+      ? "https://wa.me/" + cleanNum + "?text=" + encoded
+      : "https://wa.me/?text=" + encoded;
+    window.open(url, "_blank");
+  }
+
   function placeOrder() {
     var name = document.getElementById("custName").value.trim();
     var phone = document.getElementById("custPhone").value.trim();
@@ -199,7 +227,7 @@
       summaryParts.push(it.name + " (" + formatMeasurement(it) + ") ×" + c.qty);
     }
 
-    orders.unshift({
+    var newOrder = {
       id: Date.now(),
       mode: mode,
       type: type,
@@ -209,7 +237,10 @@
       total: total,
       status: "Pending",
       time: new Date().toLocaleString()
-    });
+    };
+
+    orders.unshift(newOrder);
+    lastWhatsAppText = buildWhatsAppMessage(newOrder);
 
     saveItems();
     saveOrders();
@@ -219,7 +250,14 @@
 
     if (msgBox) {
       msgBox.classList.remove("hidden");
-      msgBox.innerHTML = "<b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + "). Stock update ho gaya hai.";
+      msgBox.innerHTML =
+        "<div><b>Order Confirm!</b> (" + mode + " • " + type + ") — Total: <b>₹" + total + "</b> for " + name + " (" + phone + "). Stock update ho gaya hai.</div>" +
+        '<button type="button" id="waShareBtn" style="margin-top:10px;width:100%;background:#16a34a;color:#ffffff;border:0;border-radius:10px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;">Share Order on WhatsApp (6307610678)</button>';
+
+      var waBtn = document.getElementById("waShareBtn");
+      if (waBtn) {
+        waBtn.addEventListener("click", shareOrderOnWhatsApp);
+      }
     }
 
     renderShopItems();
@@ -534,14 +572,4 @@
   document.getElementById("loginToggleBtn").addEventListener("click", showPinBox);
   document.getElementById("pinCancelBtn").addEventListener("click", showHomeBox);
   document.getElementById("pinSubmitBtn").addEventListener("click", checkPin);
-  document.getElementById("lockBtn").addEventListener("click", showHomeBox);
-  document.getElementById("saveItemBtn").addEventListener("click", addItem);
-  document.getElementById("retailModeBtn").addEventListener("click", function () { setMode("Retail"); });
-  document.getElementById("wholesaleModeBtn").addEventListener("click", function () { setMode("Wholesale"); });
-  document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
-  document.getElementById("exportJsonBtn").addEventListener("click", exportBackup);
-  document.getElementById("importJsonInput").addEventListener("change", importBackup);
-
-  renderShopItems();
-  renderCart();
-})();
+  document.getElementById(
